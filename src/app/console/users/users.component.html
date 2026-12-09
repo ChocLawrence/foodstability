@@ -1,9 +1,15 @@
 <div class="row p-3">
     <div class="col-12 mx-auto">
         <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
-            <h3 class="text-3 font-weight-400 mb-2 mb-sm-2">
-                {{ "Users" | translate }}
-            </h3>
+            <div class="fs-admin-head">
+                <h3 class="fs-admin-head__title">{{ "Users" | translate }}</h3>
+                <div class="fs-seg" role="group" [attr.aria-label]="'Filter by role' | translate">
+                    <button type="button" [class.is-active]="roleFilter === 'all'" (click)="setRoleFilter('all')">{{ "All" | translate }} <span>{{ allUsers.length }}</span></button>
+                    <button type="button" [class.is-active]="roleFilter === 'Admin'" (click)="setRoleFilter('Admin')">{{ "Admins" | translate }} <span>{{ adminCount }}</span></button>
+                    <button type="button" [class.is-active]="roleFilter === 'Author'" (click)="setRoleFilter('Author')">{{ "Authors" | translate }} <span>{{ authorCount }}</span></button>
+                </div>
+                <a class="btn btn-success addButton" (click)="openUserModal('addUser', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New user" | translate }}</a>
+            </div>
 
             <dx-data-grid #UsersContainer id="usersContainer" [dataSource]="users"
                 [columnAutoWidth]="true" [showBorders]="true" [showRowLines]="true" [showColumnLines]="false"
@@ -21,13 +27,15 @@
                 </dxi-column>
                 <dxi-column dataField="lastname" width="auto" [caption]="'Last name' | translate">
                 </dxi-column>
+                <dxi-column dataField="role" width="auto" [caption]="'Role' | translate" cellTemplate="roleTemplate">
+                </dxi-column>
                 <dxi-column dataField="gender" width="auto" [caption]="'Gender' | translate">
                 </dxi-column>
                 <dxi-column dataField="email" width="auto" [caption]="'Email' | translate">
                 </dxi-column>
                 <dxi-column dataField="phone" width="auto" [caption]="'Phone' | translate" cellTemplate="phoneTemplate">
                 </dxi-column>
-                <dxi-column dataField="image" width="300" [caption]="'Image' | translate" cellTemplate="imageTemplate">
+                <dxi-column dataField="image" width="80" [caption]="'Image' | translate" cellTemplate="imageTemplate">
                 </dxi-column>
                 <dxi-column width="200" dataField="createdat" cellTemplate="createdAtTemplate"
                     [caption]="'Creation date' | translate">
@@ -35,6 +43,9 @@
                 <dxi-column cellTemplate="actionsTemplate" [caption]="" alignment="right">
                 </dxi-column>
 
+                <div *dxTemplate="let cell of 'roleTemplate'">
+                    <span class="fs-role-badge" [class.is-admin]="cell.data.role === 'Admin'">{{ cell.data.role | translate }}</span>
+                </div>
                 <div *dxTemplate="let cell of 'phoneTemplate'">
                     <span>{{ cell.data.phone ? cell.data.phone : '-' }}</span>
                 </div>
@@ -58,11 +69,15 @@
                     <div class="mainActions">
                         <ul>
                             <li>
-                                <i class="fa fa-sm fa-eye theme" [title]="'View User' | translate"
+                                <i class="fa fa-sm fa-eye theme" [title]="'View user' | translate"
                                     (click)="openUserModal('view', cell.data)"></i>
                             </li>
                             <li>
-                                <i class="fa fa-sm fa-trash red" [title]="'Delete User' | translate"
+                                <i class="fa fa-sm fa-edit theme" [title]="'Edit user' | translate"
+                                    (click)="openUserModal('updateUser', cell.data)"></i>
+                            </li>
+                            <li *ngIf="!isMe(cell.data)">
+                                <i class="fa fa-sm fa-trash red" [title]="'Delete user' | translate"
                                     (click)="openUserModal('deleteUser', cell.data)"></i>
                             </li>
                         </ul>

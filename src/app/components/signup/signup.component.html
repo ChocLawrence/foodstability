@@ -22,7 +22,11 @@
             <form class="login100-form validate-form" id="signupForm" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
                 <span class="login100-form-title">
                     <a routerLink="/">
-                        <img src="assets/images/jfs.png" alt="IMG" width="60">&nbsp; {{'Sign up'| translate}}
+                        <img src="assets/images/jfs.png" alt="Journal of Food Stability" width="60">
+                        <span class="fs-auth-title">
+                            <small>{{ 'Journal of Food Stability' | translate }}</small>
+                            {{'Sign up'| translate}}
+                        </span>
                     </a>
                 </span>
                 <div class="row">

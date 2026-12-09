@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, HostListener } from '@angular/core';
 import { CoreService } from '../../core/core.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthenticationService } from '../../services/authentication.service';
@@ -20,6 +20,24 @@ export class HeaderComponent implements OnInit {
   public preview: any;
   public default = 'assets/images/profile-thumb-sm.png';
   public menu: any;
+  public menuOpen = false;
+  public stuck = false;
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.stuck = window.scrollY > 40;
+  }
+
+  public readonly navItems = [
+    { path: '/', label: 'Home' },
+    { path: '/editorial', label: 'Editorial' },
+    { path: '/authors-guide', label: "Author's Guide" },
+    { path: '/articles', label: 'Articles' },
+    { path: '/review', label: 'Review Process' },
+    { path: '/ethics', label: 'Ethics' },
+    { path: '/contact', label: 'Contact' },
+    { path: '/openaccess', label: 'OA Policy' },
+  ];
 
   constructor(
     private translate: TranslateService,
@@ -36,6 +54,11 @@ export class HeaderComponent implements OnInit {
     this.getCurrentUser();
   }
 
+  /** Role 1 = author, role 2 = admin (matches CoreService.goToConsole). */
+  dashboardLink(): string {
+    return this.user && String(this.user.role_id) === '2' ? '/console/dashboard' : '/author/dashboard';
+  }
+
   changeLang(language: string) {
     this.translate.use(language);
   }
@@ -45,7 +68,6 @@ export class HeaderComponent implements OnInit {
       this.user = this._core.loginUser.user;
     }
 
-    //console.log('user>>',this._core.loginUser);
 
     // if (this.user.profile == '1') {
     //   this.getUserProfile();

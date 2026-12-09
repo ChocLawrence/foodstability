@@ -49,14 +49,20 @@ export class ModalUserComponent implements OnInit {
 
   ngOnInit(): void {
     this.userForm = this.fb.group({
-      firstname: [''],
-      lastname: [''],
+      firstname: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      lastname: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+      email: ['', [Validators.required, Validators.email]],
       phone: [''],
-      email: [''],
-      gender: [''],
-      image: [''],
-      address: [''],
+      gender: ['', Validators.required],
+      role_id: [1, Validators.required],
+      password: ['', [Validators.minLength(8)]],
     });
+  }
+
+  /** True when the admin is looking at their own account. */
+  get isSelf(): boolean {
+    const me = this.core.loginUser?.user;
+    return !!(me && this.user && String(me.id) === String(this.user.id));
   }
 
   // convenience getter for easy access to form fields
@@ -69,13 +75,20 @@ export class ModalUserComponent implements OnInit {
       if (this.action == 'view') {
         this.modalTitle = 'User details';
         this.modalReference = this.modalService.open(this.userModal, this.core.ngbModalOptions);
+      } else if (this.action == 'addUser') {
+        this.modalTitle = 'New user';
+        this.userForm.reset({ firstname: '', lastname: '', email: '', phone: '', gender: '', role_id: 1, password: '' });
+        this.userForm.controls['password'].setValidators([Validators.required, Validators.minLength(8)]);
+        this.userForm.controls['password'].updateValueAndValidity();
+        this.userForm.controls['role_id'].enable();
+        this.modalReference = this.modalService.open(this.userModal, this.core.ngbModalOptions);
       } else if (this.action == 'updateUser') {
-        this.modalTitle = 'Update user details';
+        this.modalTitle = 'Edit user';
         this.populateUserForm();
         this.modalReference = this.modalService.open(this.userModal, this.core.ngbModalOptions);
       } else if (this.action == 'deleteUser') {
-        this.modalTitle = 'Delete User' + " | " + `${this.user.firstname}` + " " + `${this.user.lastname}`;
-        this.modalText = "Are you sure you want to delete ?";
+        this.modalTitle = 'Delete user';
+        this.modalText = `${this.user.firstname} ${this.user.lastname} (${this.user.email}) will lose access to the journal. This cannot be undone.`;
         this.modalReference = this.modalService.open(this.userModal, this.core.ngbModalOptions);
       }
 
@@ -92,26 +105,24 @@ export class ModalUserComponent implements OnInit {
   }
 
   onSubmitUser() {
-
-    if (this.userFormIsValid()) {
-      this.loading = true;
-      let values = this.userForm.value;
-      if (this.file) values.file = this.file;
-      let id = this.user.id;
-
-      this.usersService.updateUser(values, id).then(r => {
-        this.core.showSuccess("Success", "Update Successful...");
-        this.loading = false;
-        this.closeModal();
-      }).catch(e => {
-        this.loading = false;
-        this.core.handleError(e);
-      });
-
+    if (!this.userFormIsValid() || this.loading) {
+      this.userForm.markAllAsTouched();
+      return false;
     }
-
+    this.loading = true;
+    const values = this.userForm.getRawValue();
+    const request = this.action == 'addUser'
+      ? this.usersService.createUser(values)
+      : this.usersService.adminUpdateUser(this.user.id, values);
+    request.then(() => {
+      this.core.showSuccess(this.action == 'addUser' ? 'User created' : 'Saved', `${values.firstname} ${values.lastname}`);
+      this.loading = false;
+      this.closeModal();
+    }).catch(e => {
+      this.loading = false;
+      this.core.handleError(e);
+    });
     return false;
-
   }
 
   banUser() {
@@ -150,27 +161,23 @@ export class ModalUserComponent implements OnInit {
   }
 
   populateUserForm() {
-
-    if (this.user.image) {
-      this.preview = this.core.getImageUrl(this.user.image);
-    }
-
-    this.userForm.patchValue({
-      firstname: this.user.firstname,
-      lastname: this.user.lastname,
-      gender: this.user.gender,
-      phone: this.user.phone, 
-      address: this.user.address,
-      email: this.user.email,
-    })
-
+    this.userForm.reset({
+      firstname: this.user.firstname || '',
+      lastname: this.user.lastname || '',
+      email: this.user.email || '',
+      phone: this.user.phone || '',
+      gender: this.user.gender || '',
+      role_id: Number(this.user.role_id ?? this.user.roleid) === 2 ? 2 : 1,
+      password: '',
+    });
+    this.userForm.controls['password'].setValidators([Validators.minLength(8)]);
+    this.userForm.controls['password'].updateValueAndValidity();
+    if (this.isSelf) this.userForm.controls['role_id'].disable();
+    else this.userForm.controls['role_id'].enable();
   }
 
   userFormIsValid() {
-    return this.userForm.controls['firstname'].valid
-      && this.userForm.controls['lastname'].valid
-      && this.userForm.controls['gender'].valid
-      && this.userForm.controls['email'].valid;
+    return !!this.userForm && this.userForm.valid;
   }
 
   restoreUserForm() {

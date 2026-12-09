@@ -1,96 +1,89 @@
 import { Component, OnInit } from '@angular/core';
 import { CoreService } from '../../core/core.service';
-import { CategoriesService } from '../../services/categories.service';
-import { TagsService } from '../../services/tags.service';
 import { PostsService } from '../../services/posts.service';
-import { SubscribersService } from '../../services/subscribers.service';
-import { UsersService } from '../../services/users.service';
-import { DatePipe } from '@angular/common';
 
+/**
+ * Author home. Submissions are e-mailed (not stored) and articles are not linked
+ * to author accounts, so the stats here describe the journal an author is
+ * publishing in: output, readership, the current issue and what readers open most.
+ */
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.css']
+  styleUrls: ['./dashboard.component.css'],
 })
 export class DashboardComponent implements OnInit {
-
-
-  public animationType = 'wanderingCubes';
   public loadingData = false;
-  public categoriesCount: any[] = [];
-  public postsCount: any[] = [];
-  public tagsCount: any[] = [];
-  public posts: any[] = [];
   public user: any = null;
 
-  public defaultStartDate = "";
-  public defaultEndDate = "";
-  public defaultStatus = "all";
-  public stdate: any = { year: 0, month: 0, day: 0 };
-  public endate: any = { year: 0, month: 0, day: 0 };
-  public thisYears = new Date().getFullYear();
-  public thisMonth = new Date().getMonth() + 1;
-  public thisDay = new Date().getDate();
-  public minDate = { year: 1930, month: 1, day: 1 };
-  public maxDate = {
-    year: this.thisYears,
-    month: this.thisMonth,
-    day: this.thisDay,
-  };
+  public publishedCount = 0;
+  public totalReads = 0;
+  public thisYearCount = 0;
+  public currentIssue: { volume: string; issue: string; count: number } | null = null;
+  public mostRead: any[] = [];
+  public latest: any[] = [];
+  public readonly year = new Date().getFullYear();
 
-  constructor(public _core: CoreService,
-    private datePipe: DatePipe,
-    private tagsService: TagsService,
-    private usersService: UsersService,
-    private postsService: PostsService,
-    private subscribersService: SubscribersService,
-    private categoriesService: CategoriesService) { }
+  constructor(public _core: CoreService, private postsService: PostsService) {}
 
   ngOnInit(): void {
-    this.getCurrentUser();
-    this.getTags();
-    this.getCategories();
+    this.user = this._core.loginUser ? this._core.loginUser.user : null;
+    this.loadPosts();
   }
 
-  getCurrentUser() {
-    if (this._core.loginUser) {
-      this.user = this._core.loginUser.user;
-    }
-
+  get firstName(): string {
+    return (this.user && this.user.firstname) || '';
   }
 
-
-  getTags() {
+  loadPosts(): void {
     this.loadingData = true;
-
-    this.tagsService
-      .getTags()
-      .then(tags => {
-        this.tagsCount = tags.data.length;
+    const now = new Date();
+    const data: any = {
+      start: '2018-1-1',
+      end: `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`,
+      page: 1,
+      page_size: 500,
+      sortBy: 'created_at',
+      sortOrder: 'desc',
+    };
+    this.postsService
+      .getPosts(data)
+      .then((res) => {
+        const raw = res && res.data ? (Array.isArray(res.data) ? res.data : res.data.data || []) : [];
+        this.buildStats(this._core.normalizeKeys(raw) || []);
         this.loadingData = false;
       })
-      .catch(e => {
+      .catch((e) => {
         this.loadingData = false;
         this._core.handleError(e);
       });
-
   }
 
-  getCategories() {
-    this.loadingData = true;
+  private buildStats(posts: any[]): void {
+    const views = (p: any) => Number(p.view_count) || 0;
+    const num = (v: any) => parseInt(String(v), 10) || 0;
 
-    this.categoriesService
-      .getCategories()
-      .then(categories => {
-        this.categoriesCount = categories.data.length;
-        this.loadingData = false;
-      })
-      .catch(e => {
-        this.loadingData = false;
-        this._core.handleError(e);
-      });
+    this.publishedCount = posts.length;
+    this.totalReads = posts.reduce((sum, p) => sum + views(p), 0);
+    this.thisYearCount = posts.filter((p) => {
+      const d = new Date(String(p.created_at || '').replace(' ', 'T'));
+      return !isNaN(d.getTime()) && d.getFullYear() === this.year;
+    }).length;
 
+    const top = [...posts].sort((a, b) => num(b.volume) - num(a.volume) || num(b.issue) - num(a.issue))[0];
+    this.currentIssue = top
+      ? {
+          volume: String(top.volume),
+          issue: String(top.issue),
+          count: posts.filter((p) => String(p.volume) === String(top.volume) && String(p.issue) === String(top.issue)).length,
+        }
+      : null;
+
+    this.mostRead = [...posts].sort((a, b) => views(b) - views(a)).slice(0, 5);
+    this.latest = posts.slice(0, 4);
   }
 
-
+  getDate(date: string): string {
+    return date ? this._core.formatDate(date) : '-';
+  }
 }

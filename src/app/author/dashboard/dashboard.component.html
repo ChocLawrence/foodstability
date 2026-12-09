@@ -1,65 +1,91 @@
-<div class="container-fluid">
-    <!-- Card stats -->
-    <div class="row g-6 mb-6">
-        <div class="col-xl-3 col-sm-6 col-12">
-            <div class="card shadow border-0">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col">
-                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">{{'Categories'| translate}}</span>
-                            <span class="h3 font-bold mb-0">{{ categoriesCount ? categoriesCount : 0}}</span>
-                        </div>
-                        <div class="col-auto">
-                            <div class="icon icon-shape bg-primary text-white text-lg rounded-circle">
-                                <i class="bi bi-people"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- <div class="mt-2 mb-0 text-sm">
-                        <span class="badge badge-pill bg-soft-success text-success me-2">
-                            <i class="bi bi-arrow-up me-1"></i>30%
-                        </span>
-                        <span class="text-nowrap text-xs text-muted">Since last month</span>
-                    </div> -->
-                </div>
+<div class="container-fluid fs-author-home">
+
+    <section class="fs-welcome">
+        <div>
+            <span class="fs-welcome__eyebrow">{{ 'Author space' | translate }}</span>
+            <h2 class="fs-welcome__title">{{ 'Welcome back' | translate }}<span *ngIf="firstName">, {{ firstName }}</span></h2>
+            <p class="fs-welcome__text">{{ 'Ready to share new research? Submit your manuscript and the editorial team will be in touch by e-mail.' | translate }}</p>
+        </div>
+        <a class="btn btn-success fs-welcome__cta" routerLink="/author/submission">
+            <i class="bi bi-journal-arrow-up" aria-hidden="true"></i> {{ 'Submit a manuscript' | translate }}
+        </a>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card fs-kpi h-100">
+                <span class="fs-kpi__icon fs-kpi__icon--green"><i class="bi bi-journal-text"></i></span>
+                <span class="fs-kpi__label">{{ 'Articles published' | translate }}</span>
+                <strong class="fs-kpi__value">{{ publishedCount }}</strong>
+                <span class="fs-kpi__hint">{{ thisYearCount }} {{ 'in' | translate }} {{ year }}</span>
             </div>
         </div>
-        <div class="col-xl-3 col-sm-6 col-12">
-            <div class="card shadow border-0">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col">
-                            <span class="h6 font-semibold text-muted text-sm d-block mb-2">{{'Tags'| translate}}</span>
-                            <span class="h3 font-bold mb-0">{{ tagsCount ? tagsCount : 0}}</span>
-                        </div>
-                        <div class="col-auto">
-                            <div class="icon icon-shape bg-info text-white text-lg rounded-circle">
-                                <i class="bi bi-clock-history"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- <div class="mt-2 mb-0 text-sm">
-                        <span class="badge badge-pill bg-soft-danger text-danger me-2">
-                            <i class="bi bi-arrow-down me-1"></i>-5%
-                        </span>
-                        <span class="text-nowrap text-xs text-muted">Since last month</span>
-                    </div> -->
-                </div>
+        <div class="col-6 col-xl-3">
+            <div class="card fs-kpi h-100">
+                <span class="fs-kpi__icon fs-kpi__icon--amber"><i class="bi bi-eye"></i></span>
+                <span class="fs-kpi__label">{{ 'Total reads' | translate }}</span>
+                <strong class="fs-kpi__value">{{ totalReads | number }}</strong>
+                <span class="fs-kpi__hint">{{ 'Abstract views across all articles' | translate }}</span>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="card fs-kpi fs-kpi--link h-100" *ngIf="currentIssue" routerLink="/archives/{{ currentIssue.volume }}/{{ currentIssue.issue }}">
+                <span class="fs-kpi__icon fs-kpi__icon--blue"><i class="bi bi-bookmark-star"></i></span>
+                <span class="fs-kpi__label">{{ 'Current issue' | translate }}</span>
+                <strong class="fs-kpi__value">{{ 'Vol.' | translate }} {{ currentIssue.volume }}</strong>
+                <span class="fs-kpi__hint">{{ 'Issue' | translate }} {{ currentIssue.issue }} · {{ currentIssue.count }} {{ 'articles' | translate }} <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card fs-kpi h-100">
+                <span class="fs-kpi__icon fs-kpi__icon--slate"><i class="bi bi-cash"></i></span>
+                <span class="fs-kpi__label">{{ 'Publication charge' | translate }}</span>
+                <strong class="fs-kpi__value">USD 100</strong>
+                <span class="fs-kpi__hint">{{ 'After acceptance · no submission fee' | translate }}</span>
             </div>
         </div>
     </div>
-    <!-- <div class="card shadow border-0 mb-7">
-        <div class="card-header">
-            <h5 class="mb-0">{{'Recent Posts'| translate}}</h5>
-        </div>
-        <div class="card-footer border-0 py-5">
-            <span class="text-muted text-sm"></span>
-        </div>
-    </div> -->
-</div>
 
-<ngx-loading [show]="loadingData" [config]="{
-    backdropBorderRadius: '3px',
-    fullScreenBackdrop: true,
-    animationType: animationType
-  }"></ngx-loading>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header fs-card-head">
+                    <h5>{{ 'Most read articles' | translate }}</h5>
+                    <a routerLink="/articles" class="fs-card-head__link">{{ 'All articles' | translate }} <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <ol class="fs-rank">
+                    <li *ngFor="let post of mostRead; let i = index">
+                        <span class="fs-rank__n">{{ i + 1 }}</span>
+                        <a class="fs-rank__title" routerLink="/abstract/{{ post.slug }}">{{ post.title }}</a>
+                        <span class="fs-rank__meta">
+                            <span>{{ 'Vol.' | translate }} {{ post.volume }}({{ post.issue }})</span>
+                            <span><i class="bi bi-eye"></i> {{ post.view_count || 0 | number }}</span>
+                        </span>
+                    </li>
+                    <li *ngIf="!mostRead.length && !loadingData" class="fs-rank__empty">{{ 'No articles yet' | translate }}</li>
+                </ol>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header fs-card-head"><h5>{{ 'Before you submit' | translate }}</h5></div>
+                <div class="fs-resources">
+                    <a routerLink="/authors-guide"><i class="bi bi-book"></i><span><strong>{{ "Author's guide" | translate }}</strong><small>{{ 'Formatting, structure and references' | translate }}</small></span></a>
+                    <a routerLink="/review"><i class="bi bi-people"></i><span><strong>{{ 'Review process' | translate }}</strong><small>{{ 'Double-blind peer review' | translate }}</small></span></a>
+                    <a routerLink="/apc"><i class="bi bi-receipt"></i><span><strong>{{ 'Publication charge' | translate }}</strong><small>{{ 'Fees and payment' | translate }}</small></span></a>
+                    <a routerLink="/ethics"><i class="bi bi-shield-check"></i><span><strong>{{ 'Publication ethics' | translate }}</strong><small>{{ 'Originality, authorship, conflicts' | translate }}</small></span></a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header fs-card-head"><h5>{{ 'Latest published' | translate }}</h5></div>
+                <ul class="fs-latest-mini">
+                    <li *ngFor="let post of latest">
+                        <a routerLink="/abstract/{{ post.slug }}">{{ post.title }}</a>
+                        <small>{{ getDate(post.created_at) }} · {{ 'Vol.' | translate }} {{ post.volume }}({{ post.issue }})</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<ngx-loading [show]="loadingData" [config]="{ backdropBorderRadius: '3px', fullScreenBackdrop: true }"></ngx-loading>

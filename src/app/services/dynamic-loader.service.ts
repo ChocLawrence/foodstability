@@ -56,7 +56,6 @@ export class DynamicLoaderService {
       document.getElementsByTagName('head')[0].appendChild(script);
       // } else {
 
-      //   console.log('script  alredy loaded')
       //   resolve({ script: name, loaded: true, status: 'Already Loaded' });
       // }
     });

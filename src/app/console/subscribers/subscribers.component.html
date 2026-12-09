@@ -1,11 +1,10 @@
 <div class="row p-3">
     <div class="col-12 mx-auto">
         <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
-            <h3 class="text-3 font-weight-400 mb-2 mb-sm-2">
-                {{ "Subscribers" | translate }}
-            </h3>
-            <span><a class="btn btn-success btn-sm addButton" (click)="openSubscriberModal('addSubscriber', null)">
-                    <i class="fa fa-plus"></i> </a></span>
+            <div class="fs-admin-head">
+                <h3 class="fs-admin-head__title">{{ "Subscribers" | translate }}</h3>
+                <a class="btn btn-success addButton" (click)="openSubscriberModal('addSubscriber', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New subscriber" | translate }}</a>
+            </div>
 
             <dx-data-grid #SubscribersContainer id="SubscribersContainer" [dataSource]="subscribers" [columnAutoWidth]="true"
                 [showBorders]="true" [showRowLines]="true" [showColumnLines]="false" [allowColumnReordering]="true"

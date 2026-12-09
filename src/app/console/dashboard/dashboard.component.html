@@ -2,7 +2,7 @@
   <!-- Stat cards -->
   <div class="row g-3 g-md-4 mb-4">
     <div class="col-6 col-xl">
-      <div class="card stat-card stat-card-posts h-100 shadow-sm border-0">
+      <div class="card stat-card stat-card-posts h-100 shadow-sm border-0 fs-stat-link" routerLink="/console/posts" role="link" tabindex="0" (keydown.enter)="$any($event.target).click()">
         <div class="card-body d-flex align-items-center">
           <div class="stat-icon rounded-circle flex-shrink-0">
             <i class="bi bi-file-earmark-text"></i>
@@ -15,7 +15,7 @@
       </div>
     </div>
     <div class="col-6 col-xl">
-      <div class="card stat-card stat-card-categories h-100 shadow-sm border-0">
+      <div class="card stat-card stat-card-categories h-100 shadow-sm border-0 fs-stat-link" routerLink="/console/categories" role="link" tabindex="0" (keydown.enter)="$any($event.target).click()">
         <div class="card-body d-flex align-items-center">
           <div class="stat-icon rounded-circle flex-shrink-0">
             <i class="bi bi-folder2"></i>
@@ -28,7 +28,7 @@
       </div>
     </div>
     <div class="col-6 col-xl">
-      <div class="card stat-card stat-card-tags h-100 shadow-sm border-0">
+      <div class="card stat-card stat-card-tags h-100 shadow-sm border-0 fs-stat-link" routerLink="/console/tags" role="link" tabindex="0" (keydown.enter)="$any($event.target).click()">
         <div class="card-body d-flex align-items-center">
           <div class="stat-icon rounded-circle flex-shrink-0">
             <i class="bi bi-tags"></i>
@@ -41,7 +41,7 @@
       </div>
     </div>
     <div class="col-6 col-xl">
-      <div class="card stat-card stat-card-subscribers h-100 shadow-sm border-0">
+      <div class="card stat-card stat-card-subscribers h-100 shadow-sm border-0 fs-stat-link" routerLink="/console/subscribers" role="link" tabindex="0" (keydown.enter)="$any($event.target).click()">
         <div class="card-body d-flex align-items-center">
           <div class="stat-icon rounded-circle flex-shrink-0">
             <i class="bi bi-envelope-heart"></i>
@@ -54,7 +54,7 @@
       </div>
     </div>
     <div class="col-6 col-xl">
-      <div class="card stat-card stat-card-users h-100 shadow-sm border-0">
+      <div class="card stat-card stat-card-users h-100 shadow-sm border-0 fs-stat-link" routerLink="/console/users" role="link" tabindex="0" (keydown.enter)="$any($event.target).click()">
         <div class="card-body d-flex align-items-center">
           <div class="stat-icon rounded-circle flex-shrink-0">
             <i class="bi bi-people"></i>
@@ -109,7 +109,9 @@
         </div>
         <div class="card-body p-0">
           <ul class="list-group list-group-flush recent-posts-list">
-            <li *ngFor="let post of recentPosts" class="list-group-item list-group-item-action d-flex align-items-start">
+            <li *ngFor="let post of recentPosts" class="list-group-item list-group-item-action d-flex align-items-start fs-recent-link"
+              routerLink="/console/posts" [queryParams]="{ view: post.id }" role="link" tabindex="0"
+              (keydown.enter)="$any($event.target).click()" [title]="'Open post' | translate">
               <i class="bi bi-file-earmark-text text-success me-2 mt-1 flex-shrink-0"></i>
               <div class="min-w-0 flex-grow-1">
                 <span class="d-block text-truncate fw-medium" [title]="post.title">{{ post.title || ('Untitled' | translate) }}</span>

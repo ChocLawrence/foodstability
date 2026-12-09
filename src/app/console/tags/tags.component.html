@@ -1,11 +1,10 @@
 <div class="row p-3">
     <div class="col-12 mx-auto">
         <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
-            <h3 class="text-3 font-weight-400 mb-2 mb-sm-2">
-                {{ "Tags" | translate }}
-            </h3>
-            <span><a class="btn btn-success btn-sm addButton" (click)="openTagModal('addTag', null)">
-                    <i class="fa fa-plus"></i> </a></span>
+            <div class="fs-admin-head">
+                <h3 class="fs-admin-head__title">{{ "Tags" | translate }}</h3>
+                <a class="btn btn-success addButton" (click)="openTagModal('addTag', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New tag" | translate }}</a>
+            </div>
 
             <dx-data-grid #tagsContainer id="tagsContainer" [dataSource]="tags" [columnAutoWidth]="true"
                 [showBorders]="true" [showRowLines]="true" [showColumnLines]="false" [allowColumnReordering]="true"

@@ -13,151 +13,87 @@
       <div class="row no-gutters">
         <div class="col">
           <div class="px-3" *ngIf="user && action == 'view'">
-            <ul class="list-unstyled">
-              <li class="mb-2">
-                {{ "First name" | translate
-                }}<span class="float-right text-3">{{ user.firstname }}</span>
-              </li>
-              <li class="mb-2">
-                {{ "Last name " | translate }}
-                <span class="float-right text-3">{{ user.lastname }}</span>
-              </li>
-              <li class="mb-2">
-                {{ "Email" | translate }}
-                <span class="float-right text-3">{{ user.email }}</span>
-              </li>
-            </ul>
-            <hr class="mb-2" />
-            <p class="d-flex align-items-center font-weight-500 mb-4">
-              {{ "Gender" | translate
-              }}<span class="text-3 ml-auto">{{
-                user.gender ? user.gender : "-"
-                }}</span>
-            </p>
-            <ul class="list-unstyled">
-              <li class="font-weight-500">{{ "Member Since" | translate }}</li>
-              <li class="text-muted">
-                {{ user.created_at ? getDate(user.created_at) : "-" }}
-              </li>
-            </ul>
-            <ul class="list-unstyled">
-              <li class="font-weight-500">{{ "Role" | translate }}</li>
-              <li class="text-muted">
-                {{ user.role_id ? getRole(user.role_id) :'-'
-                }}<span class="text-success text-3 ml-1"><i class="fas fa-check-circle"></i></span>
-              </li>
+            <ul class="list-unstyled fs-detail-list">
+              <li><span>{{ "First name" | translate }}</span><strong>{{ user.firstname || '-' }}</strong></li>
+              <li><span>{{ "Last name" | translate }}</span><strong>{{ user.lastname || '-' }}</strong></li>
+              <li><span>{{ "Email" | translate }}</span><strong>{{ user.email || '-' }}</strong></li>
+              <li><span>{{ "Gender" | translate }}</span><strong class="text-capitalize">{{ user.gender || '-' }}</strong></li>
+              <li><span>{{ "Member since" | translate }}</span><strong>{{ user.created_at ? getDate(user.created_at) : '-' }}</strong></li>
+              <li><span>{{ "Role" | translate }}</span><strong class="fs-role">{{ user.role_id ? getRole(user.role_id) : '-' }}</strong></li>
             </ul>
           </div>
-          <div class="px-3">
-            <form class="form" id="userForm" [formGroup]="userForm" (ngSubmit)="onSubmitUser()">
-              <div *ngIf="action == 'updateUser'">
-                <div class="vertical-input-group mb-2">
-                  <label for="firstname">{{ "First name" | translate }}</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="firstname" formControlName="firstname" required
-                      placeholder="First name" />
-                  </div>
-                </div>
-
-                <div class="vertical-input-group mb-2">
-                  <label for="lastname">{{ "Last name" | translate }}</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="lastname" formControlName="lastname" required
-                      placeholder="Last name" />
-                  </div>
-                </div>
-
-                <div class="vertical-input-group mb-2">
-                  <label for="email">{{ "Email" | translate }}</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="email" formControlName="email" required
-                      placeholder="Email" />
-                  </div>
-                </div>
-
-                <div class="vertical-input-group mb-2">
-                  <label for="phone">{{ "Phone" | translate }}</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="phone" formControlName="phone" required
-                      placeholder="Phone" />
-                  </div>
-                </div>
-
-                <div class="vertical-input-group mb-2">
-                  <label for="address">{{ "Address" | translate }}</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="address" formControlName="address" required
-                      placeholder="Address" />
-                  </div>
-                </div>
-                <div class="vertical-input-group mb-2">
-                  <label for="image">{{'Profile Image'| translate}}</label>
-                  <hr>
-                  <div class="input-group">
-                    <input accept="image/png,image/jpg,image/jpeg" type="file" id="image"
-                      (change)="fileChanged($event)" />
-                    <p class="mt-4">
-                      <img class="photo" [src]="preview || default" alt="" />
-                    </p>
-                  </div>
-                </div>
-
-                <div class="vertical-input-group mb-2">
-                  <label for="gender">{{ "Gender" | translate }}</label>
-                  <div class="input-group">
-                    <select class="wrap-input100 form-control select" id="gender" formControlName="gender"
-                      aria-label="Default select example">
-                      <option selected>{{'Select gender'| translate}}</option>
-                      <option value="male">{{'Male'| translate}}</option>
-                      <option value="female">{{'Female'| translate}}</option>
-                    </select>
-                  </div>
-                </div>
-
+          <form *ngIf="action == 'addUser' || action == 'updateUser'" class="fs-user-form" [formGroup]="userForm" (ngSubmit)="onSubmitUser()" novalidate>
+            <div class="fs-grid">
+              <div class="form-group">
+                <label for="u-firstname">{{ "First name" | translate }}</label>
+                <input type="text" class="form-control" id="u-firstname" formControlName="firstname" autocomplete="off" />
               </div>
-
-              <button #updateUserSubmitBtn type="submit" class="hidden"></button>
-            </form>
-          </div>
-          <div class="px-3" *ngIf="user && action == 'deleteUser' || action == 'banUser'">
+              <div class="form-group">
+                <label for="u-lastname">{{ "Last name" | translate }}</label>
+                <input type="text" class="form-control" id="u-lastname" formControlName="lastname" autocomplete="off" />
+              </div>
+              <div class="form-group fs-grid__wide">
+                <label for="u-email">{{ "Email" | translate }}</label>
+                <input type="email" class="form-control" id="u-email" formControlName="email" autocomplete="off" />
+                <small class="fs-field-error" *ngIf="f['email'].touched && f['email'].invalid">{{ "Enter a valid e-mail address" | translate }}</small>
+              </div>
+              <div class="form-group">
+                <label for="u-phone">{{ "Phone" | translate }} <span class="fs-optional">{{ "optional" | translate }}</span></label>
+                <input type="tel" class="form-control" id="u-phone" formControlName="phone" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="u-gender">{{ "Gender" | translate }}</label>
+                <select class="form-select form-control" id="u-gender" formControlName="gender">
+                  <option value="" disabled>{{ "Select…" | translate }}</option>
+                  <option value="male">{{ "Male" | translate }}</option>
+                  <option value="female">{{ "Female" | translate }}</option>
+                </select>
+              </div>
+              <div class="form-group fs-grid__wide">
+                <label>{{ "Role" | translate }}</label>
+                <div class="fs-role-pick" role="radiogroup">
+                  <label [class.is-active]="f['role_id'].value == 1" [class.is-disabled]="isSelf">
+                    <input type="radio" formControlName="role_id" [value]="1" />
+                    <strong>{{ "Author" | translate }}</strong>
+                    <small>{{ "Can submit manuscripts" | translate }}</small>
+                  </label>
+                  <label [class.is-active]="f['role_id'].value == 2" [class.is-disabled]="isSelf">
+                    <input type="radio" formControlName="role_id" [value]="2" />
+                    <strong>{{ "Admin" | translate }}</strong>
+                    <small>{{ "Full access to this console" | translate }}</small>
+                  </label>
+                </div>
+                <small class="fs-file-hint" *ngIf="isSelf">{{ "You can't change your own role." | translate }}</small>
+              </div>
+              <div class="form-group fs-grid__wide">
+                <label for="u-password">
+                  {{ (action == 'addUser' ? "Password" : "New password") | translate }}
+                  <span class="fs-optional" *ngIf="action == 'updateUser'">{{ "leave blank to keep" | translate }}</span>
+                </label>
+                <input type="text" class="form-control" id="u-password" formControlName="password" autocomplete="new-password" spellcheck="false" />
+                <small class="fs-field-error" *ngIf="f['password'].touched && f['password'].invalid">{{ "At least 8 characters" | translate }}</small>
+                <small class="fs-file-hint" *ngIf="action == 'addUser'">{{ "Share it with the person; they can change it from their account." | translate }}</small>
+              </div>
+            </div>
+            <button #updateUserSubmitBtn type="submit" class="d-none"></button>
+          </form>
+          <div class="px-3" *ngIf="user && action == 'deleteUser'">
             <p class="text-3 text-center text-muted">{{ modalText }}</p>
           </div>
         </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <div *ngIf="action == 'updateUser'">
-        <button class="btn btn-success btn-sm" (click)="restoreUserForm()">
-          {{ "Restore" | translate }}
-        </button>
-        &nbsp;
-        <button class="btn btn-success btn-sm" [disabled]="loading" (click)="updateUserSubmitBtn.click()">
-          {{ "Update" | translate }} &nbsp;
-          <div class="spinner-border float-right" role="status" *ngIf="loading">
-            <span class="sr-only">Loading...</span>
-          </div>
-        </button>
-      </div>
-      <div>
-        <button class="btn btn-secondary btn-sm" data-dismiss="modal" aria-label="Close" (click)="d('Cross click')">
-          {{ "Cancel" | translate }}
-        </button>
-        &nbsp;
-        <button *ngIf="action == 'deleteUser'" class="btn btn-danger btn-sm" [disabled]="loading"
-          (click)="deleteUser()">
-          {{ "Confirm" | translate }} &nbsp;
-          <div class="spinner-border float-right" role="status" *ngIf="loading">
-            <span class="sr-only">Loading...</span>
-          </div>
-        </button>
-
-        <button *ngIf="action == 'banUser'" class="btn btn-success btn-sm" [disabled]="loading" (click)="banUser()">
-          {{ "Confirm" | translate }} &nbsp;
-          <div class="spinner-border float-right" role="status" *ngIf="loading">
-            <span class="sr-only">Loading...</span>
-          </div>
-        </button>
-      </div>
+    <div class="modal-footer fs-modal-actions" *ngIf="action != 'view'">
+      <button type="button" class="btn btn-light btn-sm" (click)="d('Cancel')">{{ "Cancel" | translate }}</button>
+      <button *ngIf="action == 'addUser' || action == 'updateUser'" type="button" class="btn btn-success btn-sm"
+        [disabled]="loading || !userFormIsValid()" (click)="onSubmitUser()">
+        <span class="spinner-border spinner-border-sm" role="status" *ngIf="loading"></span>
+        {{ (action == 'addUser' ? "Create user" : "Save changes") | translate }}
+      </button>
+      <button *ngIf="action == 'deleteUser'" type="button" class="btn btn-danger btn-sm" [disabled]="loading" (click)="deleteUser()">
+        <span class="spinner-border spinner-border-sm" role="status" *ngIf="loading"></span>
+        {{ "Delete" | translate }}
+      </button>
     </div>
   </div>
 </ng-template>

@@ -55,16 +55,16 @@ export class SubmissionComponent implements OnInit {
   initForm() {
     this.submissionForm = this.fb.group({
       full_name: ['', Validators.required],
-      email: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
       designation: ['', Validators.required],
-      contact: ['', Validators.required],
+      contact: [''],
       specialization: ['', Validators.required],
       uni_org: ['', Validators.required],
       article_type: ['', Validators.required],
       article_title: ['', Validators.required],
       cover: ['', Validators.required],
       manuscript: ['', Validators.required],
-      confirm: ['', Validators.required],
+      confirm: [false, Validators.requiredTrue],
       supplementary: [''],
     });
   }
@@ -72,6 +72,7 @@ export class SubmissionComponent implements OnInit {
   getCurrentUser() {
     if (this._core.loginUser) {
       this.user = this._core.loginUser.user;
+      this.prefillAuthor();
     }
   }
 
@@ -96,39 +97,28 @@ export class SubmissionComponent implements OnInit {
   }
 
   handleCoverUpload(event: any) {
-    this.coverFile = event.target.files[0];
-
-    if (this.coverFile && this.coverFile.size > 1000000) {
-      this._core.showError('Error', 'Limit file to 1 mb');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.readAsDataURL(this.coverFile);
+    this.coverFile = this.pickFile(event, 'cover');
   }
 
   handleManuscriptUpload(event: any) {
-    this.manuscriptFile = event.target.files[0];
-
-    if (this.manuscriptFile && this.manuscriptFile.size > 1000000) {
-      this._core.showError('Error', 'Limit file to 1 mb');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.readAsDataURL(this.manuscriptFile);
+    this.manuscriptFile = this.pickFile(event, 'manuscript');
   }
 
   handleSupplementaryUpload(event: any) {
-    this.supplementaryFile = event.target.files[0];
+    this.supplementaryFile = this.pickFile(event, 'supplementary');
+  }
 
-    if (this.supplementaryFile && this.supplementaryFile.size > 1000000) {
-      this._core.showError('Error', 'Limit file to 1 mb');
-      return;
+  /** Returns the chosen file, or null (and clears the field) when it is over 1 MB. */
+  private pickFile(event: any, control: string): File | null {
+    const file: File | undefined = event?.target?.files?.[0];
+    if (!file) return null;
+    if (file.size > 1000000) {
+      this._core.showError('File too large', `${file.name} is over 1 MB. Please choose a smaller file.`);
+      event.target.value = '';
+      this.submissionForm.controls[control].setValue('');
+      return null;
     }
-
-    const reader = new FileReader();
-    reader.readAsDataURL(this.supplementaryFile);
+    return file;
   }
 
   onSubmit() {
@@ -142,7 +132,6 @@ export class SubmissionComponent implements OnInit {
 
       this.addSubmission(values);
     }else{
-      console.log("incomplete");
     }
 
     return false;
@@ -152,7 +141,7 @@ export class SubmissionComponent implements OnInit {
     this.submissionService
       .addSubmission(values)
       .then((r) => {
-        this._core.showSuccess('Success', 'Submitted Successfully...');
+        this._core.showSuccess('Manuscript submitted', 'Thank you. The editorial team will reply by e-mail.');
         this.loadingData = false;
         this.loading = false;
         this.resetSubmissionForm();
@@ -169,7 +158,6 @@ export class SubmissionComponent implements OnInit {
       this.submissionForm.controls['full_name'].valid &&
       this.submissionForm.controls['email'].valid &&
       this.submissionForm.controls['designation'].valid &&
-      this.submissionForm.controls['contact'].valid &&
       this.submissionForm.controls['specialization'].valid &&
       this.submissionForm.controls['uni_org'].valid &&
       this.submissionForm.controls['article_type'].valid &&
@@ -180,8 +168,17 @@ export class SubmissionComponent implements OnInit {
     );
   }
 
+  /** Start from the signed-in author's own name and e-mail. */
+  prefillAuthor() {
+    if (!this.user || !this.submissionForm) return;
+    const name = [this.user.firstname, this.user.lastname].filter(Boolean).join(' ');
+    this.submissionForm.patchValue({ full_name: name, email: this.user.email || '' });
+  }
+
   resetSubmissionForm() {
-    this.submissionForm?.reset();
+    this.submissionForm?.reset({ designation: '', article_type: '', confirm: false });
+    this.coverFile = this.manuscriptFile = this.supplementaryFile = null;
+    this.prefillAuthor();
   }
 
   customizeExcelCell = (options: any) => {

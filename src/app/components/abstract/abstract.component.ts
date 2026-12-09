@@ -138,7 +138,6 @@ export class AbstractComponent implements OnInit, AfterViewInit, OnDestroy  {
       .getSinglePostBySlug(slug)
       .then((post) => {
         this.post = this._core.normalizeKeys(post.data);
-        console.log('post',this.post);
         this.loadingData = false;
       })
       .catch((e) => {

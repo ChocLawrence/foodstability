@@ -155,11 +155,11 @@ export class CoreService {
   }
 
   showSuccess(title: string, message: string) {
-    this.toastr.success(title, message);
+    this.toastr.success(message, title);
   }
 
   showError(title: string, message: string) {
-    this.toastr.error(title, message);
+    this.toastr.error(message, title);
   }
 
   getStartDate(endDateString: any, duration = this.defaultDateDuration): Date {
@@ -190,7 +190,6 @@ export class CoreService {
       }
       this.showError('Oops', messageString);
     } else {
-      console.log('error', error);
       this.showError('Oops', error.message);
       //this.redirectToLogin();
     }
@@ -311,7 +310,7 @@ export class CoreService {
   formatDate(date: any) {
     if (date) {
       if (this.moment(date).isValid()) {
-        return this.moment(date).utcOffset(this.momentOffset).fromNow();
+        return this.moment(date).utcOffset(this.momentOffset).format('D MMM YYYY');
       } else {
         console.error(`"${date}" is not a valid date`);
         return '';
@@ -512,7 +511,6 @@ export class CoreService {
           });
       });
     } else {
-      console.log(`method ${method} is not implemented`);
       return Promise.reject('Error');
     }
   }

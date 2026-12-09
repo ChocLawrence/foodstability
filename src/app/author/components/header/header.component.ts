@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { CoreService } from '../../../core/core.service';
 import { AuthenticationService } from '../../../services/authentication.service';
@@ -12,6 +12,37 @@ import { TranslateService } from '@ngx-translate/core';
 export class HeaderComponent implements OnInit {
   public pushRightClass: any;
   public loadingData = false;
+  public menuOpen = false;
+
+  private readonly titles: { [key: string]: string } = {
+    dashboard: 'Dashboard',
+    posts: 'Posts',
+    categories: 'Categories',
+    tags: 'Tags',
+    subscribers: 'Subscribers',
+    users: 'Users',
+    settings: 'Account',
+    submission: 'Submission',
+  };
+
+  get user(): any {
+    return this._core.loginUser ? this._core.loginUser.user : null;
+  }
+
+  get settingsLink(): string {
+    return this.router.url.startsWith('/author') ? '/author/settings' : '/console/settings';
+  }
+
+  get sectionTitle(): string {
+    const segment = this.router.url.split('?')[0].split('/')[2] || 'dashboard';
+    return this.titles[segment] || 'Dashboard';
+  }
+
+  @HostListener('document:click')
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen = false;
+  }
 
   constructor(
     private translate: TranslateService,

@@ -16,6 +16,7 @@ export class SidebarComponent implements OnInit {
   public loadingData = false;
   public showSaveButton = false;
   public user: any = null;
+  public navOpen = false;
   public userProfile: any;
   public file: any;
   public preview: any;
@@ -47,7 +48,6 @@ export class SidebarComponent implements OnInit {
       this.user = this._core.loginUser.user;
     }
 
-    //console.log('user>>',this._core.loginUser);
 
     // if (this.user.profile == '1') {
     //   this.getUserProfile();

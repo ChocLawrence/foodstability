@@ -51,9 +51,12 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
 import { PdfComponent } from './components/pdf/pdf.component';
 
+import { LightboxComponent } from './shared/components/lightbox/lightbox.component';
+
 @NgModule({
   declarations: [
     AppComponent,
+    LightboxComponent,
     LoginComponent,
     SignupComponent,
     HomeComponent,

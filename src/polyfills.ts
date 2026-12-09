@@ -55,3 +55,22 @@ import 'zone.js';  // Included with Angular CLI.
 /***************************************************************************************************
  * APPLICATION IMPORTS
  */
+
+/**
+ * Chrome blocks `unload` listeners by Permissions Policy and logs a violation for
+ * each one. DevExtreme's grid state-storing registers one on `window`; send it to
+ * `pagehide`, the standards-recommended replacement that fires in the same cases.
+ */
+(() => {
+  const proto = EventTarget.prototype;
+  const add = proto.addEventListener;
+  const remove = proto.removeEventListener;
+  const swap = (target: EventTarget, type: string) =>
+    type === 'unload' && typeof window !== 'undefined' && target === window ? 'pagehide' : type;
+  proto.addEventListener = function (type: string, listener: any, options?: any) {
+    return add.call(this, swap(this, type), listener, options);
+  };
+  proto.removeEventListener = function (type: string, listener: any, options?: any) {
+    return remove.call(this, swap(this, type), listener, options);
+  };
+})();

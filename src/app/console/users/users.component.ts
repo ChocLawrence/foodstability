@@ -52,6 +52,21 @@ export class UsersComponent implements OnInit {
   }
 
 
+  public allUsers: any[] = [];
+  public roleFilter: 'all' | 'Admin' | 'Author' = 'all';
+
+  get adminCount(): number { return this.allUsers.filter(u => u.role === 'Admin').length; }
+  get authorCount(): number { return this.allUsers.filter(u => u.role === 'Author').length; }
+
+  setRoleFilter(role: 'all' | 'Admin' | 'Author') {
+    this.roleFilter = role;
+    this.applyRoleFilter();
+  }
+
+  applyRoleFilter() {
+    this.users = this.roleFilter === 'all' ? this.allUsers : this.allUsers.filter(u => u.role === this.roleFilter);
+  }
+
   getUsers() {
     this.loadingData = true;
 
@@ -59,7 +74,11 @@ export class UsersComponent implements OnInit {
       .getUsers()
       .then(users => {
         this.usersCount = users.data.length;
-        this.users = this._core.normalizeKeys(users.data);
+        this.allUsers = (this._core.normalizeKeys(users.data) || []).map((u: any) => ({
+          ...u,
+          role: Number(u.role_id ?? u.roleid) === 2 ? 'Admin' : 'Author',
+        }));
+        this.applyRoleFilter();
         this.loadingData = false;
       })
       .catch(e => {
@@ -77,6 +96,11 @@ export class UsersComponent implements OnInit {
     return mode[0].name;
   }
 
+
+  isMe(user: any): boolean {
+    const me = this._core.loginUser?.user;
+    return !!(me && user && String(me.id) === String(user.id));
+  }
 
   openUserModal(action: string, category: any) {
     this.userModalAction = action;

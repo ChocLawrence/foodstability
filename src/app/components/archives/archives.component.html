@@ -6,109 +6,78 @@
 
     <div class="container">
 
-        <hr>
-        <h4 class="green" *ngIf="!loadingData">
-            <span routerLink="/archives" class="pointer blue">
-                Archives
-            </span>
-            <b class="black">|&nbsp;</b>
-            <span *ngIf="activeSection=='volumes'">
-                <span>Volumes</span>
-            </span>
-            <span *ngIf="activeSection=='issues'">
-                Issues for Volume {{volume}}
-            </span>
-            <span *ngIf="activeSection=='issue-details'">
-                >
-                <span routerLink="/archives/{{volume}}" class="blue pointer">
-                    Volume {{volume}}
-                </span> > &nbsp; Issues {{issue}}
-            </span>
-        </h4>
-        <h6 class="card-subtitle mb-2 text-muted" *ngIf="!loadingData">2018 till date</h6>
-
-
-
-        <div class="row" *ngIf="activeSection=='volumes' && !loadingData">
-            <!--Row Item-->
-
-            <div class="col-sm-3 mb-5 mt-3" *ngFor="let volume of volumes">
-                <a routerLink="/archives/{{volume.volume}}">
-                    <div class="card item">
-                        <div class="card-body">
-                            <h5 class="card-title"><b>Volume {{volume.volume}}</b></h5>
-                            <h6 class="card-subtitle mb-2 text-muted"></h6>
-                            <p class="card-text"></p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-        </div>
-        <div class="row" *ngIf="activeSection=='issues' && !loadingData">
-            <div class="col-sm-3 mb-5 mt-3" *ngFor="let issue of issues">
-                <a routerLink="/archives/{{volume}}/{{issue.issue}}">
-                    <div class="card item">
-                        <div class="card-body">
-                            <h5 class="card-title"><b>Issue {{issue.issue}}</b></h5>
-                            <h6 class="card-subtitle mb-2 text-muted"></h6>
-                            <p class="card-text"></p>
-                        </div>
-                    </div>
-                </a>
-            </div>
+        <div class="fs-page-head fs-archive-head" *ngIf="!loadingData">
+            <nav class="fs-crumbs" aria-label="Breadcrumb">
+                <a routerLink="/archives">{{ 'Archives' | translate }}</a>
+                <ng-container *ngIf="activeSection !== 'volumes'">
+                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                    <a routerLink="/archives/{{volume}}">{{ 'Volume' | translate }} {{volume}}</a>
+                </ng-container>
+                <ng-container *ngIf="activeSection === 'issue-details'">
+                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                    <span>{{ 'Issue' | translate }} {{issue}}</span>
+                </ng-container>
+            </nav>
+            <h1 class="fs-page-title" *ngIf="activeSection === 'volumes'">{{ 'Archives' | translate }}</h1>
+            <h1 class="fs-page-title" *ngIf="activeSection === 'issues'">{{ 'Volume' | translate }} {{volume}}</h1>
+            <h1 class="fs-page-title" *ngIf="activeSection === 'issue-details'">{{ 'Volume' | translate }} {{volume}} · {{ 'Issue' | translate }} {{issue}}</h1>
+            <p class="fs-page-sub" *ngIf="activeSection === 'volumes'">{{ 'Every volume published since 2018. Pick a volume to browse its issues.' | translate }}</p>
+            <p class="fs-page-sub" *ngIf="activeSection === 'issues'">{{ 'Choose an issue to see its articles.' | translate }}</p>
+            <p class="fs-page-sub" *ngIf="activeSection === 'issue-details'">{{ posts.length }} {{ (posts.length === 1 ? 'article' : 'articles') | translate }}</p>
         </div>
 
-        <br>
+        <div class="fs-shelf" *ngIf="activeSection === 'volumes' && !loadingData">
+            <a class="fs-shelf__item" *ngFor="let v of volumes; let first = first" routerLink="/archives/{{v.volume}}"
+                [class.is-current]="first">
+                <span class="fs-shelf__kicker">{{ 'Volume' | translate }}</span>
+                <span class="fs-shelf__num">{{v.volume}}</span>
+                <span class="fs-shelf__foot">
+                    <span *ngIf="first" class="fs-shelf__badge">{{ 'Current' | translate }}</span>
+                    <span class="fs-shelf__go">{{ 'Issues' | translate }} <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+                </span>
+            </a>
+        </div>
+
+        <div class="fs-shelf fs-shelf--issues" *ngIf="activeSection === 'issues' && !loadingData">
+            <a class="fs-shelf__item" *ngFor="let i of issues" routerLink="/archives/{{volume}}/{{i.issue}}">
+                <span class="fs-shelf__kicker">{{ 'Issue' | translate }}</span>
+                <span class="fs-shelf__num">{{i.issue}}</span>
+                <span class="fs-shelf__foot">
+                    <span class="fs-shelf__meta">{{ 'Vol.' | translate }} {{volume}}</span>
+                    <span class="fs-shelf__go">{{ 'Articles' | translate }} <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+                </span>
+            </a>
+        </div>
         <div *ngIf="activeSection=='issue-details' && !loadingData">
-          <div *ngFor="let post of posts">
-            <div class="row">
-              <div class="col-sm-3">
-                <figure id="figure">
-                  <span *ngIf="!post.image">
-                    <img src="/assets/images/jfs.png" alt="Project Default Image" width="100%" />
-                  </span>
-                  <span *ngIf="post.image">
-                    <img id="article_image" class="img-rounded img-responsive zoom_home"
-                      [src]="_core.getImageUrl(post.image)" alt="{{ post.title}}">
-                  </span>
-                </figure>
-              </div>
-              <div class="col-sm-9">
-                <div>
-                  <header class="entry-header">
-                    <a routerLink="/abstract/{{ post.slug }}" target="_blank" (click)="updatePostCount(post.id)">
-                      <h5 id="author"><span class="blue"><strong>{{ post.title }}</strong></span></h5>
-                    </a>
-                  </header>
-
-                  <p id="author">{{ post.author }}</p>
-
-                  <div>
-                    <span>Volume:&nbsp;{{ post.volume }}</span>,
-                    <span>Issue:&nbsp;{{ post.issue }}</span>
-                  </div>
-                  <div><strong id="category">Published&nbsp;: &nbsp;</strong><span id="date">{{ post.date }}</span></div>
-
-                  <div #counts>
-                    <a routerLink="/abstract/{{ post.slug }}" target="_blank" (click)="updatePostCount(post.id)">
-                      Abstract</a>&nbsp;&nbsp;|&nbsp;
-                    <a routerLink="/pdf/{{ post.slug }}" target="_blank"><span id="pdf">PDF&nbsp;<i
-                          class="fa fa-file-pdf-o red"></i></span>
-                    </a>
-                    &nbsp;&nbsp;|&nbsp;<span id="views{{post.id}}">{{ post.view_count }}</span>&nbsp;<i
-                      class="fa fa-eye"></i>
-                    &nbsp;|&nbsp;<span id="downloads{{post.id}}">{{ post.view_count }}</span>&nbsp;<i
-                      class="fa fa-download"></i>
-                  </div>
+          <div class="fs-article-list">
+            <article class="fs-article" *ngFor="let post of posts">
+              <button type="button" class="fs-article__thumb" data-lightbox
+                [attr.aria-label]="('View image' | translate) + ': ' + post.title">
+                <img *ngIf="!post.image" src="/assets/images/jfs.png" alt="Journal of Food Stability" loading="lazy" />
+                <img *ngIf="post.image" [src]="_core.getImageUrl(post.image)" alt="{{ post.title }}" loading="lazy" />
+                <span class="fs-article__zoom" aria-hidden="true"><i class="fa fa-expand"></i></span>
+              </button>
+              <div class="fs-article__body">
+                <div class="fs-article__meta">
+                  <span class="fs-chip">{{ 'Volume' | translate }} {{ post.volume }} · {{ 'Issue' | translate }} {{ post.issue }}</span>
+                  <span class="fs-article__date">{{ 'Published' | translate }} {{ post.date }}</span>
                 </div>
-                <hr class="style-two" />
+                <h3 class="fs-article__title">
+                  <a routerLink="/abstract/{{ post.slug }}" (click)="updatePostCount(post.id)">{{ post.title }}</a>
+                </h3>
+                <p class="fs-article__authors">{{ post.author }}</p>
+                <div class="fs-article__actions">
+                  <a class="fs-btn fs-btn--soft fs-btn--sm" routerLink="/abstract/{{ post.slug }}"
+                    (click)="updatePostCount(post.id)"><i class="fa fa-file-text-o" aria-hidden="true"></i> {{ 'Abstract' | translate }}</a>
+                  <a class="fs-btn fs-btn--soft fs-btn--sm" routerLink="/pdf/{{ post.slug }}"><i
+                      class="fa fa-file-pdf-o" aria-hidden="true"></i> PDF</a>
+                  <span class="fs-article__stats">
+                    <span title="{{ 'Views' | translate }}"><i class="fa fa-eye" aria-hidden="true"></i> <span id="views{{post.id}}">{{ post.view_count }}</span></span>
+                    <span title="{{ 'Downloads' | translate }}"><i class="fa fa-download" aria-hidden="true"></i> <span id="downloads{{post.id}}">{{ post.view_count }}</span></span>
+                  </span>
+                </div>
               </div>
-
-
-              <!--End Row Item-->
-
-            </div>
+            </article>
           </div>
         </div>
         <!--End Row Item-->

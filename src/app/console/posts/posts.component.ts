@@ -12,6 +12,7 @@ import {
   FormControl,
 } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
   NgbModal,
@@ -104,7 +105,9 @@ export class PostsComponent implements OnInit {
     private _formBuilder: FormBuilder,
     private tagsService: TagsService,
     private categoriesService: CategoriesService,
-    private postsService: PostsService
+    private postsService: PostsService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.searchForm = this._formBuilder.group({
       startd: [this.stdate],
@@ -288,6 +291,7 @@ export class PostsComponent implements OnInit {
 
         this.genericPosts = posts.data;
         this.loadingData = false;
+        this.openRequestedPost();
       })
       .catch((e) => {
         this.loadingData = false;
@@ -295,11 +299,18 @@ export class PostsComponent implements OnInit {
       });
   }
 
+  /** Opens the post named by ?view=<id> (links from the dashboard), once. */
+  openRequestedPost() {
+    const id = this.route.snapshot.queryParamMap.get('view');
+    if (!id) return;
+    const post = (this.posts || []).find((p: any) => String(p.id) === id);
+    this.router.navigate([], { relativeTo: this.route, queryParams: { view: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    if (post) this.openPostModal('view', post);
+  }
+
   getTagName(value: string) {
-    let tag = this.tags.filter((item) => {
-      return item.id == value;
-    });
-    return tag[0].name;
+    const tag = (this.tags || []).find((item) => item.id == value);
+    return tag ? tag.name : '-';
   }
 
   openPostModal(action: string, Post: any) {

@@ -149,10 +149,10 @@ export class ArticlesComponent implements OnInit, AfterViewInit {
       .then((r) => {
         this.loadingData = false;
         this.viewCount = document.getElementById('views'+ id);
-        if(this.viewCount.innerHTML) this.viewCount.innerText =  Number(1) + Number(this.viewCount.innerHTML);
+        if(this.viewCount && this.viewCount.innerHTML) this.viewCount.innerText =  Number(1) + Number(this.viewCount.innerHTML);
 
         this.downloadsCount = document.getElementById('downloads'+ id);
-        if(this.downloadsCount.innerHTML) this.downloadsCount.innerHTML =  Number(1) + Number(this.downloadsCount.innerHTML);
+        if(this.downloadsCount && this.downloadsCount.innerHTML) this.downloadsCount.innerHTML =  Number(1) + Number(this.downloadsCount.innerHTML);
       })
       .catch((e) => {
         this.loadingData = false;

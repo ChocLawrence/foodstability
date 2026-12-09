@@ -53,7 +53,10 @@ export class SubscribersComponent implements OnInit {
       .getSubscribers()
       .then(subscribers => {
         this.subscribersCount = subscribers.data.length;
-        this.subscribers = this._core.normalizeKeys(subscribers.data);
+        // Newest first; the oldest imports have no date and go last.
+        this.subscribers = this._core.normalizeKeys(subscribers.data).sort((a: any, b: any) =>
+          (b.created_at ? Date.parse(String(b.created_at).replace(' ', 'T')) : 0) -
+          (a.created_at ? Date.parse(String(a.created_at).replace(' ', 'T')) : 0));
         this.loadingData = false;
       })
       .catch(e => {

@@ -6,9 +6,12 @@
 
 
     <div class="container">
-        <hr>
-        <h5>{{post.title}}</h5>
-        <button (click)="downloadPdf()" title="Download PDF" class="btn btn-secondary btn-sm">Download PDF &nbsp;<i class="fa fa-download"></i> </button>
+        <div class="fs-pdf-head">
+            <h1 class="fs-pdf-title">{{post.title}}</h1>
+            <button (click)="downloadPdf()" title="Download PDF" class="fs-btn fs-btn--primary">
+                <i class="fa fa-download" aria-hidden="true"></i> Download PDF
+            </button>
+        </div>
 
         <div class="card pad" *ngIf="sanitizedPdfUrl">
 
