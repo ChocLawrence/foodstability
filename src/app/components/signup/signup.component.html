@@ -16,7 +16,7 @@
     <div class="container-login100">
         <div class="wrap-login100">
             <div class="login100-pic js-tilt" data-tilt>
-                <img src="assets/images/girl.jpg" alt="IMG">
+                <img src="assets/images/signup-lab.jpg" alt="Grain samples being measured in a food science lab">
             </div>
 
             <form class="login100-form validate-form" id="signupForm" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
@@ -29,81 +29,63 @@
                         </span>
                     </a>
                 </span>
-                <div class="row">
-                    <div class="col">
-                        <div class="wrap-input100 validate-input" data-validate="Valid email is required: ex@abc.xyz">
-                            <input class="input100" type="text" formControlName="firstname" name="firstname"
-                                placeholder="First name">
-                            <span class="focus-input100"></span>
-                            <span class="symbol-input100">
-                                <i class="fa fa-user" aria-hidden="true"></i>
-                            </span>
-                        </div>
+                <div class="fs-auth-row">
+                    <div class="wrap-input100">
+                        <input class="input100" type="text" formControlName="firstname" name="firstname"
+                            placeholder="{{ 'First name' | translate }}" autocomplete="given-name">
+                        <span class="focus-input100"></span>
+                        <span class="symbol-input100"><i class="fa fa-user" aria-hidden="true"></i></span>
                     </div>
-                    <div class="col">
-                        <div class="wrap-input100 validate-input" data-validate="Valid email is required: ex@abc.xyz">
-                            <input class="input100" type="text" name="lastname" formControlName="lastname"
-                                placeholder="Last name">
-                            <span class="focus-input100"></span>
-                            <span class="symbol-input100">
-                                <i class="fa fa-user" aria-hidden="true"></i>
-                            </span>
-                        </div>
+                    <div class="wrap-input100">
+                        <input class="input100" type="text" name="lastname" formControlName="lastname"
+                            placeholder="{{ 'Last name' | translate }}" autocomplete="family-name">
+                        <span class="focus-input100"></span>
+                        <span class="symbol-input100"><i class="fa fa-user" aria-hidden="true"></i></span>
                     </div>
                 </div>
-                <div class="wrap-input100 validate-input" data-validate="Valid email is required: ex@abc.xyz">
-                    <select class="wrap-input100 form-control" formControlName="gender"
-                        aria-label="Default select example">
-                        <option selected>{{'Select gender'| translate}}</option>
-                        <option value="male">{{'Male'| translate}}</option>
-                        <option value="female">{{'Female'| translate}}</option>
+
+                <div class="wrap-input100">
+                    <select class="input100 fs-auth-select" formControlName="gender" [class.is-empty]="!signupForm.controls['gender'].value || signupForm.controls['gender'].value === 'Select gender'">
+                        <option value="" disabled>{{ 'Select gender' | translate }}</option>
+                        <option value="male">{{ 'Male' | translate }}</option>
+                        <option value="female">{{ 'Female' | translate }}</option>
                     </select>
                     <span class="focus-input100"></span>
-                    <span class="symbol-input100">
-                        <i class="fa fa-gender" aria-hidden="true"></i>
-                    </span>
+                    <span class="symbol-input100"><i class="fa fa-venus-mars" aria-hidden="true"></i></span>
                 </div>
 
-                <div class="wrap-input100 validate-input" data-validate="Valid email is required: ex@abc.xyz">
-                    <input class="input100" type="text" formControlName="email" name="email" placeholder="Email">
+                <div class="wrap-input100">
+                    <input class="input100" type="email" formControlName="email" name="email" placeholder="{{ 'Email' | translate }}" autocomplete="email">
                     <span class="focus-input100"></span>
-                    <span class="symbol-input100">
-                        <i class="fa fa-envelope" aria-hidden="true"></i>
-                    </span>
+                    <span class="symbol-input100"><i class="fa fa-envelope" aria-hidden="true"></i></span>
                 </div>
 
-                <div class="wrap-input100 validate-input" data-validate="Password is required">
-                    <input class="input100" type="password" formControlName="password" name="pass"
-                        placeholder="Password">
-                    <span class="focus-input100"></span>
-                    <span class="symbol-input100">
-                        <i class="fa fa-lock" aria-hidden="true"></i>
-                    </span>
-                </div>
-
-                <div class="wrap-input100 validate-input" data-validate="Confirm password is required">
-                    <input class="input100" type="password" name="pass" formControlName="confirmPassword"
-                        placeholder="Confirm password">
-                    <span class="focus-input100"></span>
-                    <span class="symbol-input100">
-                        <i class="fa fa-lock" aria-hidden="true"></i>
-                    </span>
-                </div>
-
-                <div class="input-group">
-                    <div class="wrap-input100 form-check text-center">
-                        <input class="form-check-input checkb pointer" type="checkbox" value="" id="invalidCheck"
-                            formControlName="terms" required />
-                        <label class="form-check-label" for="invalidCheck">
-                            <a href="" routerLink="/terms-and-conditions" target="_blank" class="black">
-                                {{ "Agree to terms and conditions" | translate }}
-                            </a>
-                        </label>
-                        <div class="invalid-feedback">
-                            {{ "You must agree before submitting" | translate }}.
-                        </div>
+                <div class="fs-auth-row">
+                    <div class="wrap-input100">
+                        <input class="input100" type="password" formControlName="password" name="pass"
+                            placeholder="{{ 'Password' | translate }}" autocomplete="new-password">
+                        <span class="focus-input100"></span>
+                        <span class="symbol-input100"><i class="fa fa-lock" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="wrap-input100">
+                        <input class="input100" type="password" name="confirm" formControlName="confirmPassword"
+                            placeholder="{{ 'Confirm password' | translate }}" autocomplete="new-password">
+                        <span class="focus-input100"></span>
+                        <span class="symbol-input100"><i class="fa fa-lock" aria-hidden="true"></i></span>
                     </div>
                 </div>
+
+                <p class="fs-auth-hint" *ngIf="signupForm.controls['password'].dirty && signupForm.controls['password'].errors?.['minlength']">{{ 'Password must be at least 6 characters.' | translate }}</p>
+                <p class="fs-auth-hint" *ngIf="signupForm.controls['confirmPassword'].dirty && signupForm.controls['confirmPassword'].value && !passwordsMatch()">{{ 'Passwords do not match.' | translate }}</p>
+
+                <label class="fs-auth-check" for="invalidCheck">
+                    <input type="checkbox" id="invalidCheck" formControlName="terms" required />
+                    <span>{{ 'I agree to the journal’s' | translate }}
+                        <a routerLink="/ethics" target="_blank" rel="noopener">{{ 'publication ethics' | translate }}</a>
+                        {{ 'and' | translate }}
+                        <a routerLink="/openaccess" target="_blank" rel="noopener">{{ 'open access policy' | translate }}</a>.
+                    </span>
+                </label>
 
                 <div class="container-login100-form-btn">
                     <button type="submit" class="login100-form-btn btn-lg" [disabled]="!signupFormIsValid() || loading">

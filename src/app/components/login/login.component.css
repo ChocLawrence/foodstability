@@ -3571,3 +3571,4 @@ select.input100, .wrap-input100 select { border-radius: 12px; }
   color: #2f9461;
   margin-bottom: 4px;
 }
+.login100-pic img { object-position: center 30%; }
