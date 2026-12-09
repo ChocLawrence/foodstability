@@ -127,7 +127,7 @@ export class ArticlesComponent implements OnInit, AfterViewInit {
 
   initializeDates() {
     let endDate = new Date();
-    let startDate = this._core.getStartDate(endDate);
+    let startDate = this._core.journalStartDate();
     // startDate.setDate(1);
     // startDate.setMonth(0);
     this.stdate.year = startDate.getFullYear();
@@ -185,27 +185,11 @@ export class ArticlesComponent implements OnInit, AfterViewInit {
     });
   }
 
-  checkSearchStore(){
-    let searchData = JSON.parse(
-      localStorage.getItem('home_posts_search_data') as '{}'
-    );
-    let data: any = {};
+  /** Filters currently shown; page clicks reuse them. Not shared with the home page. */
+  private query: any = null;
 
-    if (this._core.isEmptyOrNull(searchData)) {
-      data = {
-        start: this.defaultStartDate,
-        end: this.defaultEndDate,
-        visibility: 0,
-      };
-    } else {
-      data = {
-        start: searchData.start,
-        end: this.defaultEndDate,
-        visibility: 0,
-      };
-    }
-   
-    return data;
+  checkSearchStore() {
+    return this.query || { start: this.defaultStartDate, end: this.defaultEndDate, visibility: 0 };
   }
 
   onSubmit() {
@@ -235,8 +219,17 @@ export class ArticlesComponent implements OnInit, AfterViewInit {
   }
 
   refreshDataSource() {
+    this.initializeDatesOnly();
     this.initForm();
-    this.getPosts(this.data);
+    this.query = null;
+    this.getPosts(this.checkSearchStore());
+  }
+
+  private initializeDatesOnly() {
+    const endDate = new Date();
+    const startDate = this._core.journalStartDate();
+    this.stdate = { year: startDate.getFullYear(), month: startDate.getMonth() + 1, day: startDate.getDate() };
+    this.endate = { year: endDate.getFullYear(), month: endDate.getMonth() + 1, day: endDate.getDate() };
   }
 
   setDates() {
@@ -273,9 +266,7 @@ export class ArticlesComponent implements OnInit, AfterViewInit {
   }
 
   onPageChange(page: number) {
-    let data = this.checkSearchStore();
-    data.page = page;
-    this.getPosts(data);
+    this.getPosts({ ...this.checkSearchStore(), page });
   }
 
   nextPage(pageData:any) {
@@ -287,6 +278,8 @@ export class ArticlesComponent implements OnInit, AfterViewInit {
 
   getPosts(data: any) {
     this.loadingData = true;
+    const { page, ...filters } = data;
+    this.query = filters;
 
     this.postsService
       .getPosts(data)
