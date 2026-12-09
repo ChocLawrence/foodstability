@@ -52,11 +52,13 @@ import { environment } from '../environments/environment';
 import { PdfComponent } from './components/pdf/pdf.component';
 
 import { LightboxComponent } from './shared/components/lightbox/lightbox.component';
+import { UpdatePromptComponent } from './shared/components/update-prompt/update-prompt.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     LightboxComponent,
+    UpdatePromptComponent,
     LoginComponent,
     SignupComponent,
     HomeComponent,
