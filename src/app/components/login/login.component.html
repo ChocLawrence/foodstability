@@ -14,7 +14,11 @@
                 (ngSubmit)="onSubmitLogin()">
                 <span class="login100-form-title">
                     <a routerLink="/">
-                        <img src="assets/images/jfs.png" alt="IMG" width="60">&nbsp; {{'Login'| translate}}
+                        <img src="assets/images/jfs.png" alt="Journal of Food Stability" width="60">
+                        <span class="fs-auth-title">
+                            <small>{{ 'Journal of Food Stability' | translate }}</small>
+                            {{'Login'| translate}}
+                        </span>
                     </a>
                 </span>
 
@@ -47,7 +51,7 @@
                 <div class="text-center p-t-12">
                     <a routerLink="/password-reset">
                         <span class="txt2" >
-                            {{'Forgot \'email / password?'| translate}}
+                            {{'Forgot email / password?'| translate}}
                         </span>
                     </a>
                 </div>

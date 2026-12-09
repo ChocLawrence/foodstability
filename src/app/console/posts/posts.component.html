@@ -1,72 +1,55 @@
 <div class="row p-3">
     <div class="col-12 mx-auto">
         <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
-            <h3 class="text-3 font-weight-400 mb-2 mb-sm-2">
-                {{ "Posts" | translate }}
-            </h3>
-            <span><a class="btn btn-success btn-sm addButton" (click)="openPostModal('addPost', null)">
-                    <i class="fa fa-plus"></i> </a></span>
-
-            <br><br>
-            <form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
-                <div class="posts-filter">
-                    <div class="filter-section">
-                        <label class="filter-section-label">{{ "Date Range" | translate }}</label>
-                        <div class="filter-date-row">
-                            <div class="filter-field">
-                                <label class="small mb-1">{{ "From" | translate }}</label>
-                                <input (ngModelChange)="onSearch()" class="form-control form-control-sm"
-                                    [placeholder]="'From' | translate" name="dp" formControlName="startd"
-                                    [minDate]="minDate" [maxDate]="maxDate" ngbDatepicker #j="ngbDatepicker"
-                                    (click)="j.toggle()" readonly />
-                            </div>
-                            <div class="filter-field">
-                                <label class="small mb-1">{{ "End Date" | translate }}</label>
-                                <input (ngModelChange)="onSearch()" class="form-control form-control-sm"
-                                    [placeholder]="'End Date' | translate" name="dp" formControlName="enddate"
-                                    [minDate]="minDate" [maxDate]="maxDate" ngbDatepicker #k="ngbDatepicker"
-                                    (click)="k.toggle()" readonly />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="filter-section">
-                        <label class="filter-section-label">{{ "Search" | translate }}</label>
-                        <div class="filter-fields-row">
-                            <div class="filter-field">
-                                <label class="small mb-1">{{ "Title" | translate }}</label>
-                                <input type="text" class="form-control form-control-sm"
-                                    [placeholder]="'Search by title...' | translate" formControlName="title"
-                                    (keyup.enter)="onSubmit()" />
-                            </div>
-                            <div class="filter-field">
-                                <label class="small mb-1">{{ "DOI" | translate }}</label>
-                                <input type="text" class="form-control form-control-sm"
-                                    [placeholder]="'Search by DOI...' | translate" formControlName="doi"
-                                    (keyup.enter)="onSubmit()" />
-                            </div>
-                            <div class="filter-field">
-                                <label class="small mb-1">{{ "Volume" | translate }}</label>
-                                <input type="number" class="form-control form-control-sm"
-                                    [placeholder]="'Volume' | translate" formControlName="volume"
-                                    (keyup.enter)="onSubmit()" min="1" />
-                            </div>
-                            <div class="filter-field">
-                                <label class="small mb-1">{{ "Issue" | translate }}</label>
-                                <input type="number" class="form-control form-control-sm"
-                                    [placeholder]="'Issue' | translate" formControlName="issue"
-                                    (keyup.enter)="onSubmit()" min="1" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="filter-actions">
-                        <button type="submit" class="btn btn-success btn-sm">
-                            <i class="fa fa-search"></i> {{ "Search" | translate }}
+            <div class="fs-admin-head">
+                <h3 class="fs-admin-head__title">{{ "Posts" | translate }}</h3>
+                <a class="btn btn-success addButton" (click)="openPostModal('addPost', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New post" | translate }}</a>
+            </div>
+            <form [formGroup]="searchForm" (ngSubmit)="onSubmit()" class="fs-afilter">
+                    <label class="fs-afilter__field">
+                        <span class="fs-afilter__label">{{ "From" | translate }}</span>
+                        <span class="fs-afilter__control"><i class="fa fa-calendar" aria-hidden="true"></i>
+                            <input (ngModelChange)="onSearch()" class="form-control" [placeholder]="'From' | translate" name="dp" formControlName="startd" [minDate]="minDate" [maxDate]="maxDate" ngbDatepicker #j="ngbDatepicker" (click)="j.toggle()" readonly />
+                        </span>
+                    </label>
+                    <label class="fs-afilter__field">
+                        <span class="fs-afilter__label">{{ "To" | translate }}</span>
+                        <span class="fs-afilter__control"><i class="fa fa-calendar" aria-hidden="true"></i>
+                            <input (ngModelChange)="onSearch()" class="form-control" [placeholder]="'End Date' | translate" name="dp" formControlName="enddate" [minDate]="minDate" [maxDate]="maxDate" ngbDatepicker #k="ngbDatepicker" (click)="k.toggle()" readonly />
+                        </span>
+                    </label>
+                    <label class="fs-afilter__field fs-afilter__field--wide">
+                        <span class="fs-afilter__label">{{ "Title" | translate }}</span>
+                        <span class="fs-afilter__control"><i class="fa fa-search" aria-hidden="true"></i>
+                            <input type="text" class="form-control" [placeholder]="'Search by title...' | translate" formControlName="title" (keyup.enter)="onSubmit()" />
+                        </span>
+                    </label>
+                    <label class="fs-afilter__field">
+                        <span class="fs-afilter__label">{{ "DOI" | translate }}</span>
+                        <span class="fs-afilter__control"><i class="fa fa-link" aria-hidden="true"></i>
+                            <input type="text" class="form-control" [placeholder]="'Search by DOI...' | translate" formControlName="doi" (keyup.enter)="onSubmit()" />
+                        </span>
+                    </label>
+                    <label class="fs-afilter__field">
+                        <span class="fs-afilter__label">{{ "Volume" | translate }}</span>
+                        <span class="fs-afilter__control"><i class="fa fa-book" aria-hidden="true"></i>
+                            <input type="number" class="form-control" [placeholder]="'Any' | translate" formControlName="volume" (keyup.enter)="onSubmit()" min="1" />
+                        </span>
+                    </label>
+                    <label class="fs-afilter__field">
+                        <span class="fs-afilter__label">{{ "Issue" | translate }}</span>
+                        <span class="fs-afilter__control"><i class="fa fa-bookmark-o" aria-hidden="true"></i>
+                            <input type="number" class="form-control" [placeholder]="'Any' | translate" formControlName="issue" (keyup.enter)="onSubmit()" min="1" />
+                        </span>
+                    </label>
+                    <div class="fs-afilter__actions">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa fa-search" aria-hidden="true"></i> {{ "Search" | translate }}
                         </button>
-                        <button type="button" (click)="refreshDataSource()" class="btn btn-outline-success btn-sm">
-                            <i class="fa fa-undo"></i> {{ "Reset" | translate }}
+                        <button type="button" (click)="refreshDataSource()" class="btn btn-light">
+                            <i class="fa fa-undo" aria-hidden="true"></i> {{ "Reset" | translate }}
                         </button>
                     </div>
-                </div>
             </form>
 
             <dx-data-grid #postsContainer id="postsContainer" [dataSource]="posts" [columnAutoWidth]="true"

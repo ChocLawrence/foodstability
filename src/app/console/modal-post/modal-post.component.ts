@@ -200,22 +200,16 @@ export class ModalPostComponent implements OnInit {
           this.core.ngbModalOptionsLg
         );
       } else if (this.action == 'addPost') {
-        this.modalTitle = 'Add Post';
-        this.modalReference = this.modalService.open(
-          this.postModal,
-          this.core.ngbModalOptionsLg
-        );
+        this.modalTitle = 'New post';
+        this.modalReference = this.modalService.open(this.postModal, this.formModalOptions);
       } else if (this.action == 'updatePost') {
-        this.modalTitle = 'Update Post details';
+        this.modalTitle = 'Edit post';
         this.setUrls();
         this.populatePostForm();
-        this.modalReference = this.modalService.open(
-          this.postModal,
-          this.core.ngbModalOptionsLg
-        );
+        this.modalReference = this.modalService.open(this.postModal, this.formModalOptions);
       } else if (this.action == 'deletePost') {
-        this.modalTitle = 'Delete Post' + ' | ' + `${this.post.title}`;
-        this.modalText = 'Are you sure you want to delete ?';
+        this.modalTitle = 'Delete post';
+        this.modalText = `“${this.post.title}” will be removed from the journal. This cannot be undone.`;
         this.populatePostForm();
         this.modalReference = this.modalService.open(
           this.postModal,
@@ -371,7 +365,6 @@ export class ModalPostComponent implements OnInit {
       return category.id == this.post.category_id;
     });
 
-    console.log(this.post)
 
     this.postForm.patchValue({
       title: this.post.title,
@@ -386,11 +379,14 @@ export class ModalPostComponent implements OnInit {
     });
   }
 
+  /** Wide, scrollable dialog for the add/edit form (header and actions stay put). */
+  get formModalOptions(): any {
+    return { ...this.core.ngbModalOptionsLg, size: 'xl', scrollable: true, windowClass: 'fs-post-modal' };
+  }
+
   getCategoryName(value: string) {
-    let category = this.categories.filter((item: any) => {
-      return item.id == value;
-    });
-    return category[0].name;
+    const category = (this.categories || []).find((item: any) => item.id == value);
+    return category ? category.name : '-';
   }
 
   postFormIsValid() {

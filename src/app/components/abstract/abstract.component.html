@@ -1,112 +1,66 @@
 <div class="super_container">
-
     <!-- Header -->
-
     <app-header></app-header>
 
-
-    <div class="container">
-
-        <hr>
-        <h4 *ngIf="!loadingData">Abstract</h4>
-
-        <div class="card pad" *ngIf="!loadingData">
-
-            <div class="container">
-                <br>
-
-                <div class="row">
-                    <div class="col">
-                        <img class="img-responsive pull-left" src="/assets/logos/publisher.png" width="150" height="70"
-                            alt="The Journal of Food Stability's logo">
-                    </div>
-                    <div class="col">
-                        <img class="img-responsive pull-right" src="/assets/logos/oa.png" width="150"
-                            alt="The Journal of Food Stability is open access">
-                    </div>
-                </div>
-                <br>
-                <div class="row">
-                    <span>
-                        <h5 class="original">Original Research</h5>
-                    </span>&nbsp;&nbsp;&nbsp;
-
-                </div>
-
-                <div class="row" *ngIf="post && post.title">
-                    <br>
-
-                    <div class="col">
-
-                        <div class="row default">
-                            <header class="entry-header">
-                                <a routerLink="/pdf/{{ post.slug }}" target="_blank">
-                                    <h4><strong>{{ post.title }}</strong></h4>
-                                </a>
-                            </header>
-                        </div>
-
-                        <div class="row default">
-                            <strong id="category">Authors&nbsp;: &nbsp;</strong><span id="date"><strong>{{
-                                    post.author}}</strong></span>
-
-                        </div>
-
-
-                        <div class="row default">
-                            <strong id="category">Published&nbsp;: &nbsp;</strong><span id="date"><strong>{{ post.date
-                                    }}</strong></span>
-
-                        </div>
-
-                        <br>
-                        <div class="row default">
-                            <h5 class="blue"><strong>Abstract</strong>&nbsp;: &nbsp;</h5>
-                            <br>
-                            <p>{{ post.abstract ? stripString(post.abstract) : '-' }} </p>
-
-                        </div>
-                        <div class="row default">
-                            <h5 class="blue"><strong>Practical Applications</strong>&nbsp;: &nbsp;</h5>
-                            <p>{{post.practical}} </p>
-
-                        </div>
-
-                        <div class="row default">
-                            <h5 class="blue"><strong>Keywords</strong>&nbsp;: &nbsp;</h5>
-                            <p>{{ post.keywords}} </p>
-
-                        </div>
-
-                        <div class="row default">
-
-                            <span>
-                                <a (click)="downloadPdf()" target="_blank" class="pointer"><strong id="pdf">Full
-                                        PDF&nbsp;<i class="fa fa-file-pdf-o red"></i></strong></a>
-                                <strong> | <span id="views">{{ post.view_count }} </span> <i
-                                        class="fa fa-eye"></i></strong>
-                            </span>
-
-                        </div>
-
-
-                        <hr>
-                        <br>
-                    </div>
-
-                    <br>
-
-
-                </div><!-- .row -->
-
+    <div class="container fs-page">
+        <article class="fs-paper" *ngIf="!loadingData">
+            <div class="fs-paper__brand">
+                <img src="/assets/logos/publisher.png" width="150" height="70"
+                    alt="The Journal of Food Stability's logo">
+                <img src="/assets/logos/oa.png" width="150" alt="The Journal of Food Stability is open access">
             </div>
-        </div>
 
+            <ng-container *ngIf="post && post.title">
+                <div class="fs-paper__kicker">
+                    <span class="fs-chip">{{ 'Original Research' | translate }}</span>
+                    <span class="fs-chip fs-chip--muted">{{ 'Volume' | translate }} {{ post.volume }} · {{ 'Issue' | translate }} {{ post.issue }}</span>
+                    <span class="fs-chip fs-chip--muted" *ngIf="post.doi">{{ post.doi }}</span>
+                </div>
+
+                <h1 class="fs-paper__title">
+                    <a routerLink="/pdf/{{ post.slug }}">{{ post.title }}</a>
+                </h1>
+
+                <dl class="fs-paper__byline">
+                    <div><dt>{{ 'Authors' | translate }}</dt><dd>{{ post.author }}</dd></div>
+                    <div><dt>{{ 'Published' | translate }}</dt><dd>{{ post.date }}</dd></div>
+                </dl>
+
+                <div class="fs-paper__actions">
+                    <a (click)="downloadPdf()" class="fs-btn fs-btn--primary pointer" role="button">
+                        <i class="fa fa-file-pdf-o" aria-hidden="true"></i> {{ 'Full PDF' | translate }}
+                    </a>
+                    <span class="fs-article__stats">
+                        <span title="{{ 'Views' | translate }}"><i class="fa fa-eye" aria-hidden="true"></i>
+                            <span id="views">{{ post.view_count }}</span></span>
+                    </span>
+                </div>
+
+                <section class="fs-paper__section">
+                    <h2>{{ 'Abstract' | translate }}</h2>
+                    <p>{{ post.abstract ? stripString(post.abstract) : '-' }}</p>
+                </section>
+                <section class="fs-paper__section" *ngIf="post.image">
+                    <h2>{{ 'Graphical abstract' | translate }}</h2>
+                    <button type="button" class="fs-paper__figure" data-lightbox
+                        [attr.aria-label]="'View image' | translate">
+                        <img [src]="_core.getImageUrl(post.image)" alt="{{ post.title }}" loading="lazy" />
+                        <span class="fs-article__zoom" aria-hidden="true"><i class="fa fa-expand"></i></span>
+                    </button>
+                </section>
+                <section class="fs-paper__section">
+                    <h2>{{ 'Practical Applications' | translate }}</h2>
+                    <p>{{ post.practical }}</p>
+                </section>
+                <section class="fs-paper__section">
+                    <h2>{{ 'Keywords' | translate }}</h2>
+                    <p class="fs-keywords">{{ post.keywords }}</p>
+                </section>
+            </ng-container>
+        </article>
     </div>
 
-
     <app-footer></app-footer>
-
 </div>
 
 <ngx-loading [show]="loadingData" [config]="{

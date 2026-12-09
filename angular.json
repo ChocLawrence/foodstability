@@ -36,7 +36,8 @@
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/ngx-toastr/toastr.css",
               "src/styles.css",
-              "src/assets/styles/responsive.css"
+              "src/assets/styles/responsive.css",
+              "src/theme.css"
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [

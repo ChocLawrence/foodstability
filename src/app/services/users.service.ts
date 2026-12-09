@@ -125,6 +125,29 @@ export class UsersService {
 
 
 
+  /** Admin: create an account (role + initial password). */
+  createUser(data: any): Promise<any> {
+    return this.core.makeRemoteRequest(this.apiUrl, 'post', this.adminPayload(data), null);
+  }
+
+  /** Admin: update another user's details and role; a blank password keeps the current one. */
+  adminUpdateUser(id: any, data: any): Promise<any> {
+    return this.core.makeRemoteRequest(this.apiUrl + id, 'put', this.adminPayload(data), null);
+  }
+
+  private adminPayload(data: any) {
+    const body: any = {
+      firstname: (data.firstname || '').trim(),
+      lastname: (data.lastname || '').trim(),
+      email: (data.email || '').trim(),
+      gender: data.gender,
+      phone: (data.phone || '').trim() || null,
+      role_id: Number(data.role_id),
+    };
+    if (data.password) body.password = data.password;
+    return body;
+  }
+
   /** DELETE: delete a user  */
   deleteUser(id: any): Promise<any> {
     let url = '';

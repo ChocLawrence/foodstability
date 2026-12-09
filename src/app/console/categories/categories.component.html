@@ -1,11 +1,10 @@
 <div class="row p-3">
     <div class="col-12 mx-auto">
         <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
-            <h3 class="text-3 font-weight-400 mb-2 mb-sm-2">
-                {{ "Categories" | translate }}
-            </h3>
-            <span><a class="btn btn-success btn-sm addButton" (click)="openCategoryModal('addCategory', null)">
-                    <i class="fa fa-plus"></i> </a></span>
+            <div class="fs-admin-head">
+                <h3 class="fs-admin-head__title">{{ "Categories" | translate }}</h3>
+                <a class="btn btn-success addButton" (click)="openCategoryModal('addCategory', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New category" | translate }}</a>
+            </div>
 
             <dx-data-grid #categoriesContainer id="categoriesContainer" [dataSource]="categories"
                 [columnAutoWidth]="true" [showBorders]="true" [showRowLines]="true" [showColumnLines]="false"
@@ -21,7 +20,7 @@
                 <!-- Columns -->
                 <dxi-column dataField="name" width="350" [caption]="'Name' | translate">
                 </dxi-column>
-                <dxi-column dataField="image" width="300" [caption]="'Image' | translate" cellTemplate="imageTemplate">
+                <dxi-column dataField="image" width="120" [caption]="'Image' | translate" cellTemplate="imageTemplate">
                 </dxi-column>
                 <dxi-column width="200" dataField="createdat" cellTemplate="createdAtTemplate"
                     [caption]="'Creation date' | translate">

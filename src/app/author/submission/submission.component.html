@@ -1,119 +1,117 @@
-<div class="row p-3">
-    <div class="col-12 mx-auto">
-        <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
-            <h3 class="text-3 font-weight-400 mb-2 mb-sm-2">
-                {{ "Submission" | translate }}
-            </h3>
-            <br>
+<div class="fs-submit">
+    <form id="userForm" class="fs-submit__form" [formGroup]="submissionForm" (ngSubmit)="onSubmit()" novalidate>
 
-            <div class="container">
-                <div class="row">
-                    <br>
-                    <form class="group form" id="userForm" [formGroup]="submissionForm"  (ngSubmit)="onSubmit()">
-                        <div class="form-group">
-                            <label for="fullname">Author's Full Name &nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <input type="text" class="form-control" id="fullname" name="full_name"
-                                formControlName="full_name" required>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="email">Email address &nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <input type="email" class="form-control" id="email" name="email" formControlName="email"
-                                required>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="designation">Designation &nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <select class="selectpicker input-medium form-control" id="designation"  name="designation" formControlName="designation"
-                                required>
-                                <option>Doctor</option>
-                                <option>Professor</option>
-                                <option>Associate Professor</option>
-                                <option>Mr.</option>
-                                <option>Mrs.</option>
-                                <option>Miss.</option>
-                            </select>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="contact">Contact Number</label>
-                            <input type="number" class="form-control" id="contact" name="contact"
-                                formControlName="contact">
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="specialization">Specialization&nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <input type="text" class="form-control" id="specialization" name="specialization"
-                                formControlName="specialization" required>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="university">University/ Organization&nbsp; <i
-                                    class="fa fa-asterisk red"></i></label>
-                            <input type="text" class="form-control" id="university" name="uni_org"
-                                formControlName="uni_org" required>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="designation">Article Type &nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <select class="selectpicker input-medium form-control" id="article_type" name="article_type" formControlName="article_type"
-                                required>
-                                <option>Research Article</option>
-                                <option>Short Research Reports</option>
-                                <option>Review Article</option>
-                            </select>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="title">Article Title&nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <input type="text" class="form-control" id="title" name="article_title"
-                                formControlName="article_title" required>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="fileselect">Cover Letter&nbsp; <i class="fa fa-asterisk red"></i></label>
-                            <input type="File" class="form-control" name="cover" id="cover"
-                                accept="application/pdf,application/msword" (change)="coverFileChanged($event)"
-                                formControlName="cover" required>
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="fileselect">Manuscript&nbsp; <i class="fa fa-asterisk red"></i></label><br />
-                            <input type="File" class="form-control" name="manuscript" id="manuscript"
-                                accept="application/pdf,application/msword" (change)="manuscriptFileChanged($event)"
-                                formControlName="manuscript" required />
-                        </div>
-                        <br>
-                        <div class="form-group">
-                            <label for="fileselect">Supplementary material</label><br />
-                            <input type="File" class="form-control" name="supplementary" formControlName="supplementary"
-                                (change)="supplementaryFileChanged($event)" id="supplementary" />
-                        </div>
-                        <hr>
-                        <p><strong><input type="checkbox" id="confirm" name="confirm" formControlName="confirm"
-                                    value="true" class="pointer checkb" title="Confirm"> &nbsp;
-                                <label for="confirm" class="confirm">I hereby confirm that the attached manuscript has not been
-                                    published earlier/is not under
-                                    consideration for publication elsewhere.</label>
-                            </strong></p>
-                        <br>
-                        <div class="d-flex justify-content-center">
-                            <button type="submit" class="btn btn-success btn-lg" [disabled]="!submissionFormIsValid() || loading">
-                                SUBMIT MANUSCRIPT &nbsp;
-                                <div class="spinner-border float-right" role="status" *ngIf="loading">
-                                    <span class="visually-hidden">{{"Loading"| translate}}...</span>
-                                </div>
-                            </button>
-                        </div>
-                        <br>
-                    </form>
+        <div class="fs-form-intro">
+            <h3>{{ "Submit a manuscript" | translate }}</h3>
+            <p>{{ "Fields marked * are required. Your files go straight to the editorial team, who will reply by e-mail." | translate }}</p>
+        </div>
+
+        <div class="fs-submit__cols">
+        <div class="fs-submit__main">
+        <section class="fs-fieldset">
+            <header class="fs-fieldset__head">
+                <span class="fs-fieldset__step">1</span>
+                <div><h4>{{ "About you" | translate }}</h4><p>{{ "The corresponding author" | translate }}</p></div>
+            </header>
+            <div class="fs-grid">
+                <div class="form-group">
+                    <label for="designation">{{ "Title" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <select class="form-select form-control" id="designation" formControlName="designation" required>
+                        <option value="" disabled>{{ "Select…" | translate }}</option>
+                        <option>Doctor</option>
+                        <option>Professor</option>
+                        <option>Associate Professor</option>
+                        <option>Mr.</option>
+                        <option>Mrs.</option>
+                        <option>Miss.</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fullname">{{ "Full name" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="text" class="form-control" id="fullname" formControlName="full_name" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">{{ "Email address" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="email" class="form-control" id="email" formControlName="email" autocomplete="email" required>
+                    <small class="fs-field-error" *ngIf="submissionForm.controls['email'].touched && submissionForm.controls['email'].errors?.['email']">{{ "Enter a valid e-mail address" | translate }}</small>
+                </div>
+                <div class="form-group">
+                    <label for="contact">{{ "Phone number" | translate }} <span class="fs-optional">{{ "optional" | translate }}</span></label>
+                    <input type="tel" class="form-control" id="contact" formControlName="contact" autocomplete="tel" placeholder="+237 …">
+                </div>
+                <div class="form-group">
+                    <label for="specialization">{{ "Specialization" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="text" class="form-control" id="specialization" formControlName="specialization" placeholder="{{ 'e.g. Food chemistry' | translate }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="university">{{ "University / organization" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="text" class="form-control" id="university" formControlName="uni_org" autocomplete="organization" required>
                 </div>
             </div>
+        </section>
+
+        <section class="fs-fieldset">
+            <header class="fs-fieldset__head">
+                <span class="fs-fieldset__step">2</span>
+                <div><h4>{{ "Your article" | translate }}</h4><p>{{ "What you are submitting" | translate }}</p></div>
+            </header>
+            <div class="fs-grid fs-grid--article">
+                <div class="form-group">
+                    <label for="article_type">{{ "Article type" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <select class="form-select form-control" id="article_type" formControlName="article_type" required>
+                        <option value="" disabled>{{ "Select…" | translate }}</option>
+                        <option>Research Article</option>
+                        <option>Short Research Reports</option>
+                        <option>Review Article</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="title">{{ "Article title" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="text" class="form-control" id="title" formControlName="article_title" required>
+                </div>
+            </div>
+        </section>
 
         </div>
-    </div>
-</div>
+        <aside class="fs-submit__side">
+        <section class="fs-fieldset">
+            <header class="fs-fieldset__head">
+                <span class="fs-fieldset__step">3</span>
+                <div><h4>{{ "Files" | translate }}</h4><p>{{ "PDF or Word (.doc, .docx), up to 1 MB each" | translate }}</p></div>
+            </header>
+            <div class="fs-grid fs-grid--files">
+                <div class="form-group">
+                    <label for="cover">{{ "Cover letter" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="file" class="form-control" id="cover" [class.has-file]="coverFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="coverFileChanged($event)" formControlName="cover" required>
+                </div>
+                <div class="form-group">
+                    <label for="manuscript">{{ "Manuscript" | translate }} <i class="fa fa-asterisk red"></i></label>
+                    <input type="file" class="form-control" id="manuscript" [class.has-file]="manuscriptFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="manuscriptFileChanged($event)" formControlName="manuscript" required>
+                </div>
+                <div class="form-group">
+                    <label for="supplementary">{{ "Supplementary material" | translate }} <span class="fs-optional">{{ "optional" | translate }}</span></label>
+                    <input type="file" class="form-control" id="supplementary" [class.has-file]="supplementaryFile" formControlName="supplementary" (change)="supplementaryFileChanged($event)">
+                </div>
+            </div>
+        </section>
 
+        <label class="fs-consent" for="confirm">
+            <input type="checkbox" id="confirm" formControlName="confirm">
+            <span>{{ "I confirm that this manuscript has not been published before and is not under consideration for publication elsewhere." | translate }}</span>
+        </label>
+
+        <div class="fs-form-actions">
+            <small class="fs-form-actions__note" *ngIf="!submissionFormIsValid()">{{ "Complete the required fields to submit" | translate }}</small>
+            <button type="submit" class="btn btn-success btn-lg" [disabled]="!submissionFormIsValid() || loading">
+                <i class="bi bi-send" *ngIf="!loading" aria-hidden="true"></i>
+                <span class="spinner-border spinner-border-sm" role="status" *ngIf="loading"><span class="visually-hidden">{{ "Loading" | translate }}…</span></span>
+                {{ "Submit manuscript" | translate }}
+            </button>
+        </div>
+        </aside>
+        </div>
+    </form>
+</div>
 
 <ngx-loading [show]="loadingData" [config]="{
     backdropBorderRadius: '3px',

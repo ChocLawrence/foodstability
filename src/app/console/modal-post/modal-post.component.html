@@ -67,142 +67,150 @@
             <!-- Add / Edit form -->
             <form *ngIf="action == 'updatePost' || action == 'addPost'" id="PostForm" [formGroup]="postForm" (ngSubmit)="onSubmitPost()">
                 <div class="modal-form">
-                    <div class="form-row">
-                        <div class="form-group col-12">
-                            <label for="title">{{ "Title" | translate }}</label>
-                            <input type="text" class="form-control form-control-sm" id="title" formControlName="title"
-                                [class.is-invalid]="f['title'].invalid && f['title'].touched"
-                                required placeholder="Title" />
-                            <div class="invalid-feedback d-block" *ngIf="f['title'].invalid && f['title'].touched">
-                                {{ "Title is required" | translate }}
+                    <div class="fs-post-form">
+                    <div class="fs-post-form__col">
+                        <h6 class="fs-post-form__head">{{ "Details" | translate }}</h6>
+                        <div class="form-row">
+                            <div class="form-group col-12">
+                                <label for="title">{{ "Title" | translate }}</label>
+                                <input type="text" class="form-control form-control-sm" id="title" formControlName="title"
+                                    [class.is-invalid]="f['title'].invalid && f['title'].touched"
+                                    required />
+                                <div class="invalid-feedback d-block" *ngIf="f['title'].invalid && f['title'].touched">
+                                    {{ "Title is required" | translate }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row form-row-inline form-row-gap">
+                            <div class="form-group" [ngClass]="action === 'addPost' ? 'col-category-tag' : 'col-12'">
+                                <label>{{ "Category" | translate }}</label>
+                                <ng-multiselect-dropdown [placeholder]="'Category' | translate"
+                                    [settings]="dropdownSettings" [data]="categories"
+                                    [formControl]="$any(postForm).controls['category_id']"
+                                    (onSelect)="onCategorySelect($event)" (onDeSelect)="onCategoryDeSelect($event)">
+                                </ng-multiselect-dropdown>
+                                <div class="invalid-feedback d-block" *ngIf="f['category_id'].invalid && f['category_id'].touched">
+                                    {{ "Category is required" | translate }}
+                                </div>
+                            </div>
+                            <div class="form-group col-category-tag" *ngIf="action == 'addPost'">
+                                <label>{{ "Tag" | translate }}</label>
+                                <ng-multiselect-dropdown [placeholder]="'Tag' | translate"
+                                    [settings]="dropdownSettings" [data]="tags"
+                                    [formControl]="$any(postForm).controls['tag']" (onSelect)="onTagSelect($event)"
+                                    (onDeSelect)="onTagDeSelect($event)">
+                                </ng-multiselect-dropdown>
+                                <div class="invalid-feedback d-block" *ngIf="f['tag'].invalid && f['tag'].touched && action == 'addPost'">
+                                    {{ "Tag is required" | translate }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row form-row-inline form-row-gap">
+                            <div class="form-group col-vol-issue">
+                                <label for="volume">{{ "Volume" | translate }}</label>
+                                <input type="number" class="form-control form-control-sm" id="volume" formControlName="volume"
+                                    [class.is-invalid]="f['volume'].invalid && f['volume'].touched"
+                                    required min="1" />
+                                <div class="invalid-feedback d-block" *ngIf="f['volume'].invalid && f['volume'].touched">
+                                    {{ "Volume is required" | translate }}
+                                </div>
+                            </div>
+                            <div class="form-group col-vol-issue">
+                                <label for="issue">{{ "Issue" | translate }}</label>
+                                <input type="number" class="form-control form-control-sm" id="issue" formControlName="issue"
+                                    [class.is-invalid]="f['issue'].invalid && f['issue'].touched"
+                                    required min="1" />
+                                <div class="invalid-feedback d-block" *ngIf="f['issue'].invalid && f['issue'].touched">
+                                    {{ "Issue is required" | translate }}
+                                </div>
+                            </div>
+                            <div class="form-group col-doi">
+                                <label for="doi">{{ "DOI" | translate }}</label>
+                                <input type="text" class="form-control form-control-sm" id="doi" formControlName="doi"
+                                    [class.is-invalid]="f['doi'].invalid && f['doi'].touched"
+                                    required placeholder="10.xxxx/…" />
+                                <div class="invalid-feedback d-block" *ngIf="f['doi'].invalid && f['doi'].touched">
+                                    {{ "DOI is required" | translate }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-12">
+                                <label for="authors">{{ "Authors" | translate }}</label>
+                                <textarea class="form-control form-control-sm" rows="3" id="authors"
+                                    formControlName="authors" placeholder="Author A | Author B | …" [class.is-invalid]="f['authors'].invalid && f['authors'].touched"
+                                    required></textarea>
+                                <div class="invalid-feedback d-block" *ngIf="f['authors'].invalid && f['authors'].touched">
+                                    {{ "Authors is required" | translate }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row form-row-inline form-row-gap form-row-image-pdf">
+                            <div class="form-group col-image-pdf">
+                                <label for="image">{{ "Image" | translate }}</label>
+                                <input #imageInput accept="image/png,image/jpg,image/jpeg" type="file" class="form-control form-control-sm" id="image"
+                                    formControlName="image" (change)="imageFileChanged($event)" />
+                                <div class="invalid-feedback d-block" *ngIf="f['image'].invalid && f['image'].touched && action === 'addPost'">
+                                    {{ "Image is required" | translate }}
+                                </div>
+                                <div class="mt-2" *ngIf="sanitizedImageUrl">
+                                    <img class="post-form-preview-img" [src]="sanitizedImageUrl" alt="" />
+                                </div>
+                            </div>
+                            <div class="form-group col-image-pdf">
+                                <label for="pdf">{{ "PDF" | translate }}</label>
+                                <div *ngIf="sanitizedPdfUrl" class="mb-2">
+                                    <span class="small text-muted">{{ "Current PDF" | translate }}</span>
+                                    <pdf-viewer *ngIf="sanitizedPdfUrl && !isPdfUrlString()"
+                                        [src]="sanitizedPdfUrl" [render-text]="true" [original-size]="false"
+                                        class="post-pdf-viewer-sm" [external-link-target]="'blank'" [show-borders]="true"></pdf-viewer>
+                                    <iframe *ngIf="sanitizedPdfUrl && isPdfUrlString()"
+                                        [src]="sanitizedPdfUrlForIframe" class="post-pdf-iframe-sm"></iframe>
+                                </div>
+                                <input #pdfInput accept="application/pdf" type="file" class="form-control form-control-sm" id="pdf"
+                                    formControlName="pdf" (change)="pdfFileChanged($event)" />
+                                <div class="invalid-feedback d-block" *ngIf="f['pdf'].invalid && f['pdf'].touched && action === 'addPost'">
+                                    {{ "PDF is required" | translate }}
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="form-row form-row-inline form-row-gap">
-                        <div class="form-group" [ngClass]="action === 'addPost' ? 'col-category-tag' : 'col-12'">
-                            <label>{{ "Category" | translate }}</label>
-                            <ng-multiselect-dropdown [placeholder]="'Category' | translate"
-                                [settings]="dropdownSettings" [data]="categories"
-                                [formControl]="$any(postForm).controls['category_id']"
-                                (onSelect)="onCategorySelect($event)" (onDeSelect)="onCategoryDeSelect($event)">
-                            </ng-multiselect-dropdown>
-                            <div class="invalid-feedback d-block" *ngIf="f['category_id'].invalid && f['category_id'].touched">
-                                {{ "Category is required" | translate }}
+                    <div class="fs-post-form__col">
+                        <h6 class="fs-post-form__head">{{ "Content" | translate }}</h6>
+                        <div class="form-row">
+                            <div class="form-group col-12">
+                                <label for="abstract">{{ "Abstract" | translate }}</label>
+                                <textarea class="form-control form-control-sm" rows="9" id="abstract"
+                                    formControlName="abstract" [class.is-invalid]="f['abstract'].invalid && f['abstract'].touched"
+                                    required></textarea>
+                                <div class="invalid-feedback d-block" *ngIf="f['abstract'].invalid && f['abstract'].touched">
+                                    {{ "Abstract is required" | translate }}
+                                </div>
                             </div>
                         </div>
-                        <div class="form-group col-category-tag" *ngIf="action == 'addPost'">
-                            <label>{{ "Tag" | translate }}</label>
-                            <ng-multiselect-dropdown [placeholder]="'Tag' | translate"
-                                [settings]="dropdownSettings" [data]="tags"
-                                [formControl]="$any(postForm).controls['tag']" (onSelect)="onTagSelect($event)"
-                                (onDeSelect)="onTagDeSelect($event)">
-                            </ng-multiselect-dropdown>
-                            <div class="invalid-feedback d-block" *ngIf="f['tag'].invalid && f['tag'].touched && action == 'addPost'">
-                                {{ "Tag is required" | translate }}
+                        <div class="form-row">
+                            <div class="form-group col-12">
+                                <label for="keywords">{{ "Keywords" | translate }}</label>
+                                <textarea class="form-control form-control-sm" rows="2" id="keywords"
+                                    formControlName="keywords" placeholder="keyword | keyword | …" [class.is-invalid]="f['keywords'].invalid && f['keywords'].touched"
+                                    required></textarea>
+                                <div class="invalid-feedback d-block" *ngIf="f['keywords'].invalid && f['keywords'].touched">
+                                    {{ "Keywords is required" | translate }}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="form-row form-row-inline form-row-gap">
-                        <div class="form-group col-vol-issue">
-                            <label for="volume">{{ "Volume" | translate }}</label>
-                            <input type="number" class="form-control form-control-sm" id="volume" formControlName="volume"
-                                [class.is-invalid]="f['volume'].invalid && f['volume'].touched"
-                                required placeholder="Volume" min="1" />
-                            <div class="invalid-feedback d-block" *ngIf="f['volume'].invalid && f['volume'].touched">
-                                {{ "Volume is required" | translate }}
-                            </div>
-                        </div>
-                        <div class="form-group col-vol-issue">
-                            <label for="issue">{{ "Issue" | translate }}</label>
-                            <input type="number" class="form-control form-control-sm" id="issue" formControlName="issue"
-                                [class.is-invalid]="f['issue'].invalid && f['issue'].touched"
-                                required placeholder="Issue" min="1" />
-                            <div class="invalid-feedback d-block" *ngIf="f['issue'].invalid && f['issue'].touched">
-                                {{ "Issue is required" | translate }}
-                            </div>
-                        </div>
-                        <div class="form-group col-doi">
-                            <label for="doi">{{ "Doi" | translate }}</label>
-                            <input type="text" class="form-control form-control-sm" id="doi" formControlName="doi"
-                                [class.is-invalid]="f['doi'].invalid && f['doi'].touched"
-                                required placeholder="DOI" />
-                            <div class="invalid-feedback d-block" *ngIf="f['doi'].invalid && f['doi'].touched">
-                                {{ "DOI is required" | translate }}
+                        <div class="form-row">
+                            <div class="form-group col-12">
+                                <label for="practical">{{ "Practical" | translate }}</label>
+                                <textarea class="form-control form-control-sm" rows="4" id="practical"
+                                    formControlName="practical" [class.is-invalid]="f['practical'].invalid && f['practical'].touched"
+                                    required></textarea>
+                                <div class="invalid-feedback d-block" *ngIf="f['practical'].invalid && f['practical'].touched">
+                                    {{ "Practical is required" | translate }}
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group col-12">
-                            <label for="authors">{{ "Authors" | translate }}</label>
-                            <textarea class="form-control form-control-sm" rows="3" id="authors"
-                                formControlName="authors" [class.is-invalid]="f['authors'].invalid && f['authors'].touched"
-                                required placeholder="Authors"></textarea>
-                            <div class="invalid-feedback d-block" *ngIf="f['authors'].invalid && f['authors'].touched">
-                                {{ "Authors is required" | translate }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-12">
-                            <label for="abstract">{{ "Abstract" | translate }}</label>
-                            <textarea class="form-control form-control-sm" rows="3" id="abstract"
-                                formControlName="abstract" [class.is-invalid]="f['abstract'].invalid && f['abstract'].touched"
-                                required placeholder="Abstract"></textarea>
-                            <div class="invalid-feedback d-block" *ngIf="f['abstract'].invalid && f['abstract'].touched">
-                                {{ "Abstract is required" | translate }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-12">
-                            <label for="keywords">{{ "Keywords" | translate }}</label>
-                            <textarea class="form-control form-control-sm" rows="2" id="keywords"
-                                formControlName="keywords" [class.is-invalid]="f['keywords'].invalid && f['keywords'].touched"
-                                required placeholder="Keywords"></textarea>
-                            <div class="invalid-feedback d-block" *ngIf="f['keywords'].invalid && f['keywords'].touched">
-                                {{ "Keywords is required" | translate }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-12">
-                            <label for="practical">{{ "Practical" | translate }}</label>
-                            <textarea class="form-control form-control-sm" rows="2" id="practical"
-                                formControlName="practical" [class.is-invalid]="f['practical'].invalid && f['practical'].touched"
-                                required placeholder="Practical"></textarea>
-                            <div class="invalid-feedback d-block" *ngIf="f['practical'].invalid && f['practical'].touched">
-                                {{ "Practical is required" | translate }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row form-row-inline form-row-gap form-row-image-pdf">
-                        <div class="form-group col-image-pdf">
-                            <label for="image">{{ "Image" | translate }}</label>
-                            <input #imageInput accept="image/png,image/jpg,image/jpeg" type="file" class="form-control form-control-sm" id="image"
-                                formControlName="image" (change)="imageFileChanged($event)" />
-                            <div class="invalid-feedback d-block" *ngIf="f['image'].invalid && f['image'].touched && action === 'addPost'">
-                                {{ "Image is required" | translate }}
-                            </div>
-                            <div class="mt-2" *ngIf="sanitizedImageUrl">
-                                <img class="post-form-preview-img" [src]="sanitizedImageUrl" alt="" />
-                            </div>
-                        </div>
-                        <div class="form-group col-image-pdf">
-                            <label for="pdf">{{ "PDF" | translate }}</label>
-                            <div *ngIf="sanitizedPdfUrl" class="mb-2">
-                                <span class="small text-muted">{{ "CURRENT PDF" | translate }}</span>
-                                <pdf-viewer *ngIf="sanitizedPdfUrl && !isPdfUrlString()"
-                                    [src]="sanitizedPdfUrl" [render-text]="true" [original-size]="false"
-                                    class="post-pdf-viewer-sm" [external-link-target]="'blank'" [show-borders]="true"></pdf-viewer>
-                                <iframe *ngIf="sanitizedPdfUrl && isPdfUrlString()"
-                                    [src]="sanitizedPdfUrlForIframe" class="post-pdf-iframe-sm"></iframe>
-                            </div>
-                            <input #pdfInput accept="application/pdf" type="file" class="form-control form-control-sm" id="pdf"
-                                formControlName="pdf" (change)="pdfFileChanged($event)" />
-                            <div class="invalid-feedback d-block" *ngIf="f['pdf'].invalid && f['pdf'].touched && action === 'addPost'">
-                                {{ "PDF is required" | translate }}
-                            </div>
-                        </div>
                     </div>
                 </div>
             </form>
@@ -211,41 +219,24 @@
                 <p class="text-muted mb-0">{{ modalText }}</p>
             </div>
         </div>
-        <div class="modal-footer">
-            <div>
-                <button class="btn btn-success btn-sm" (click)="restorePostForm()" *ngIf="
-              action == 'updatePost'
-            ">
-                    {{ "Restore" | translate }}
+        <div class="modal-footer fs-modal-actions" *ngIf="action != 'view'">
+            <ng-container *ngIf="action == 'updatePost' || action == 'addPost'">
+                <button type="button" class="btn btn-light btn-sm me-auto" (click)="restorePostForm()" *ngIf="action == 'updatePost'">
+                    <i class="bi bi-arrow-counterclockwise"></i> {{ "Restore" | translate }}
                 </button>
-                &nbsp;
-                <button class="btn btn-success btn-sm" [disabled]="loading" *ngIf="
-              action == 'updatePost' ||
-              action == 'addPost'
-            " (click)="triggerSubmit()">
-                    <span *ngIf="action == 'updatePost'">{{
-                        "Update" | translate
-                        }}</span>
-                    <span *ngIf="action == 'addPost'">{{ "Add" | translate }}</span>
-                    &nbsp;
-                    <div class="spinner-border " role="status" *ngIf="loading">
-                        <span class="sr-only">Loading...</span>
-                    </div>
+                <button type="button" class="btn btn-light btn-sm" (click)="d('Cancel')">{{ "Cancel" | translate }}</button>
+                <button type="button" class="btn btn-success btn-sm" [disabled]="loading" (click)="triggerSubmit()">
+                    <span class="spinner-border spinner-border-sm" role="status" *ngIf="loading"><span class="visually-hidden">Loading...</span></span>
+                    {{ (action == 'updatePost' ? "Save changes" : "Publish post") | translate }}
                 </button>
-            </div>
-            <div *ngIf="action == 'deletePost'">
-                <button class="btn btn-secondary btn-sm" data-dismiss="modal" aria-label="Close"
-                    (click)="d('Cross click')">
-                    {{ "Cancel" | translate }}
+            </ng-container>
+            <ng-container *ngIf="action == 'deletePost'">
+                <button type="button" class="btn btn-light btn-sm" (click)="d('Cancel')">{{ "Cancel" | translate }}</button>
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="loading" (click)="deletePost()">
+                    <span class="spinner-border spinner-border-sm" role="status" *ngIf="loading"><span class="visually-hidden">Loading...</span></span>
+                    {{ "Delete" | translate }}
                 </button>
-                &nbsp;
-                <button class="btn btn-danger btn-sm" [disabled]="loading" (click)="deletePost()">
-                    {{ "Confirm" | translate }} &nbsp;
-                    <div class="spinner-border " role="status" *ngIf="loading">
-                        <span class="sr-only">Loading...</span>
-                    </div>
-                </button>
-            </div>
+            </ng-container>
         </div>
     </div>
 </ng-template>
