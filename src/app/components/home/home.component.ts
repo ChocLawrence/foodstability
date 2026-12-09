@@ -148,7 +148,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   initializeDates() {
     let endDate = new Date();
-    let startDate = this._core.getStartDate(endDate);
+    let startDate = this._core.journalStartDate();
     // startDate.setDate(1);
     // startDate.setMonth(0);
     this.stdate.year = startDate.getFullYear();
@@ -239,35 +239,21 @@ export class HomeComponent implements OnInit, AfterViewInit {
     });
   }
 
+  /** Filters currently shown; page clicks reuse them. */
+  private query: any = null;
+  private readonly storeKey = 'home_posts_search_v2';
+
+  private defaultQuery(): any {
+    return { start: this.defaultStartDate, end: this.defaultEndDate, visibility: 0 };
+  }
+
+  /** A search the reader ran is remembered; otherwise show everything since 2018. */
   checkSearchStore() {
-
-    let searchData = JSON.parse(
-      localStorage.getItem('home_posts_search_data') as '{}'
-    );
-    let data: any = {};
-
-    if (this._core.isEmptyOrNull(searchData)) {
-      data = {
-        start: this.defaultStartDate,
-        end: this.defaultEndDate,
-        visibility: 0,
-      };
-    } else {
-      data = {
-        start: searchData.start,
-        end: this.defaultEndDate,
-        visibility: 0,
-      };
-      
-      // Include volume and issue if they exist in stored data
-      if (searchData.volume) {
-        data.volume = searchData.volume;
-      }
-      if (searchData.issue) {
-        data.issue = searchData.issue;
-      }
-    }
-   
+    const saved = JSON.parse(localStorage.getItem(this.storeKey) || 'null');
+    if (!saved || !saved.start) return this.defaultQuery();
+    const data: any = { start: saved.start, end: saved.end || this.defaultEndDate, visibility: 0, custom: true };
+    if (saved.volume) data.volume = saved.volume;
+    if (saved.issue) data.issue = saved.issue;
     return data;
   }
 
@@ -293,6 +279,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     }
 
     data.visibility = 0;
+    data.custom = true;
     this.getPosts(data);
   }
 
@@ -329,7 +316,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     this.issueList = [];
     // Reset form to default dates
     let endDate = new Date();
-    let startDate = this._core.getStartDate(endDate);
+    let startDate = this._core.journalStartDate();
     this.stdate.year = startDate.getFullYear();
     this.stdate.month = startDate.getMonth() + 1;
     this.stdate.day = startDate.getDate();
@@ -339,12 +326,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
     this.defaultEndDate = `${this.endate.year}-${this.endate.month}-${this.endate.day}`;
     this.defaultStartDate = `${this.stdate.year}-${this.stdate.month}-${this.stdate.day}`;
     
-    let data = {
-      start: this.defaultStartDate,
-      end: this.defaultEndDate,
-      visibility: 0,
-    };
-    this.getPosts(data);
+    localStorage.removeItem(this.storeKey);
+    this.getPosts(this.defaultQuery());
   }
 
   setDates() {
@@ -379,9 +362,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   }
 
   onPageChange(page: number) {
-    let data = this.checkSearchStore();
-    data.page = page;
-    this.getPosts(data);
+    this.getPosts({ ...(this.query || this.checkSearchStore()), page });
   }
 
   nextPage(pageData:any) {
@@ -394,20 +375,14 @@ export class HomeComponent implements OnInit, AfterViewInit {
   async getPosts(data: any) {
     this.loadingData = true;
 
-    let searchDate: any = {
-      start: data.start,
-      end: data.end,
-    };
-    
-    // Include volume and issue in stored search data
-    if (data.volume) {
-      searchDate.volume = data.volume;
+    const { page, ...filters } = data;
+    this.query = filters;
+    if (filters.custom) {
+      localStorage.setItem(this.storeKey, JSON.stringify({
+        start: filters.start, end: filters.end, volume: filters.volume || '', issue: filters.issue || '',
+      }));
     }
-    if (data.issue) {
-      searchDate.issue = data.issue;
-    }
-
-    localStorage.setItem('home_posts_search_data', JSON.stringify(searchDate));
+    localStorage.removeItem('home_posts_search_data');
 
     this.postsService
       .getPosts(data)

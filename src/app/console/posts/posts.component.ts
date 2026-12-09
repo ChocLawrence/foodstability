@@ -128,7 +128,7 @@ export class PostsComponent implements OnInit {
 
   initializeDates() {
     let endDate = new Date();
-    let startDate = this._core.getStartDate(endDate);
+    let startDate = this._core.journalStartDate();
     // startDate.setDate(1);
     // startDate.setMonth(0);
     this.stdate.year = startDate.getFullYear();
@@ -219,6 +219,7 @@ export class PostsComponent implements OnInit {
       data.issue = search['issue'].value;
     }
     data.visibility = 0;
+    data.custom = true;
     this.getPosts(data);
   }
 
@@ -229,21 +230,14 @@ export class PostsComponent implements OnInit {
 
   refreshDataSource() {
     this.initForm();
-    this.data = {
-      start: this.defaultStartDate,
-      end: this.defaultEndDate,
-      title: '',
-      doi: '',
-      volume: '',
-      issue: '',
-    };
-    this.getPosts(this.data);
+    localStorage.removeItem(this.storeKey);
+    this.getPosts(this.defaultQuery());
   }
 
   loadForm(formData: any) {
     this.searchForm.patchValue({
-      start: this.getStringDate(formData.start),
-      end: formData.end,
+      startd: this.getStringDate(formData.start) || this.stdate,
+      enddate: this.getStringDate(formData.end) || this.endate,
       title: formData.title || '',
       doi: formData.doi || '',
       volume: formData.volume || '',
@@ -267,16 +261,15 @@ export class PostsComponent implements OnInit {
   getPosts(data: any) {
     this.loadingData = true;
 
-    let searchData = {
-      start: data.start,
-      end: data.end,
-      title: data.title || '',
-      doi: data.doi || '',
-      volume: data.volume || '',
-      issue: data.issue || '',
-    };
-
-    localStorage.setItem('posts_search_data', JSON.stringify(searchData));
+    const { page, ...filters } = data;
+    this.query = filters;
+    if (filters.custom) {
+      localStorage.setItem(this.storeKey, JSON.stringify({
+        start: filters.start, end: filters.end, title: filters.title || '', doi: filters.doi || '',
+        volume: filters.volume || '', issue: filters.issue || '',
+      }));
+    }
+    localStorage.removeItem('posts_search_data');
 
     this.postsService
       .getPosts(data)
@@ -322,7 +315,8 @@ export class PostsComponent implements OnInit {
   onPostModalClosed() {
     this.postModalAction = '';
     this.thePost = null;
-    this.refresh();
+    const page = this.genericPosts?.current_page || 1;
+    this.getPosts({ ...(this.query || this.checkSearchStore()), page });
   }
 
   onPostUpdated(id: any) {
@@ -343,60 +337,26 @@ export class PostsComponent implements OnInit {
     }
   }
 
-  checkSearchStore() {
+  /** Filters currently shown; page clicks and modal closes reuse them. */
+  private query: any = null;
+  private readonly storeKey = 'console_posts_search_v2';
 
-    let searchData = JSON.parse(
-      localStorage.getItem('posts_search_data') as '{}'
-    );
-    let data: any = {};
-
-    if (this._core.isEmptyOrNull(searchData)) {
-      data = {
-        start: this.defaultStartDate,
-        end: this.defaultEndDate,
-        title: '',
-        doi: '',
-        volume: '',
-        issue: '',
-        visibility: null,
-      };
-    } else {
-      data = {
-        start: searchData.start || this.defaultStartDate,
-        end: searchData.end || this.defaultEndDate,
-        title: searchData.title || '',
-        doi: searchData.doi || '',
-        volume: searchData.volume || '',
-        issue: searchData.issue || '',
-        visibility: null,
-      };
-    }
-   
-    return data;
+  private defaultQuery(): any {
+    return { start: this.defaultStartDate, end: this.defaultEndDate, title: '', doi: '', volume: '', issue: '', visibility: null };
   }
 
+  /** A search the admin ran is remembered; otherwise show every post since 2018. */
+  checkSearchStore() {
+    const saved = JSON.parse(localStorage.getItem(this.storeKey) || 'null');
+    if (!saved || !saved.start) return this.defaultQuery();
+    return {
+      start: saved.start, end: saved.end || this.defaultEndDate, title: saved.title || '', doi: saved.doi || '',
+      volume: saved.volume || '', issue: saved.issue || '', visibility: null, custom: true,
+    };
+  }
 
   onPageChange(page: number) {
-    this.loadingData = true;
-    let data = this.checkSearchStore();
-    data.page = page;
-    this.postsService
-      .getPosts(data)
-      .then((posts) => {
-        if (posts.data.data) {
-          this.postsCount = posts.data.data.length;
-          this.posts = this._core.normalizeKeys(posts.data.data);
-        } else {
-          this.postsCount = posts.data.length;
-          this.posts = this._core.normalizeKeys(posts.data);
-        }
-        this.genericPosts = posts.data;
-        this.loadingData = false;
-      })
-      .catch((e) => {
-        this.loadingData = false;
-        this._core.handleError(e);
-      });
+    this.getPosts({ ...(this.query || this.checkSearchStore()), page });
   }
 
   prevPage() {

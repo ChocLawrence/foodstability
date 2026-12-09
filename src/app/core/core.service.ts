@@ -162,6 +162,11 @@ export class CoreService {
     this.toastr.error(message, title);
   }
 
+  /** The journal's first issue: lists show everything from here by default. */
+  journalStartDate(): Date {
+    return new Date(2018, 0, 1);
+  }
+
   getStartDate(endDateString: any, duration = this.defaultDateDuration): Date {
     let endDate = new Date(endDateString);
     let startDate = new Date(
