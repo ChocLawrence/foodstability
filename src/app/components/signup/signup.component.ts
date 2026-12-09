@@ -21,9 +21,9 @@ export class SignupComponent implements OnInit {
       lastname: ['', Validators.required],
       gender: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required],
+      password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
-      terms: ['', Validators.required]
+      terms: [false, Validators.requiredTrue]
     });
   }
 
