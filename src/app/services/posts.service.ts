@@ -274,4 +274,20 @@ export class PostsService {
 
     return this.core.makeRemoteRequest(url, 'delete', null, this.httpOptions);
   }
+
+  /** Every subscriber with this post's newsletter send status. */
+  getPostRecipients(id: any): Promise<any> {
+    return this.core.makeRemoteRequest(this.apiUrl + id + '/recipients', 'get', null, null);
+  }
+
+  /**
+   * Email this post to one chunk of subscribers (sent synchronously by the API;
+   * subscribers who already received it are skipped).
+   */
+  sendPostToSubscribers(id: any, subscriberIds: number[]): Promise<any> {
+    return this.core.makeRemoteRequest(
+      this.apiUrl + id + '/send-to-subscribers', 'post', { subscriber_ids: subscriberIds.join(',') }, null,
+      this.core.sendTimeout
+    );
+  }
 }

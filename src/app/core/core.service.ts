@@ -21,6 +21,8 @@ export class CoreService {
   public pageMenu: any;
   public timing = 2000;
   public httpTimeout = 30 * 1000;
+  /** Newsletter send chunks: the API delivers each email over SMTP before replying. */
+  public sendTimeout = 180 * 1000;
   public httpLongTimeout = 90000;
   public maxRemoteEntries = 500;
   public locale = 'en-CA'; // Canadian locale
@@ -160,6 +162,14 @@ export class CoreService {
 
   showError(title: string, message: string) {
     this.toastr.error(message, title);
+  }
+
+  showInfo(title: string, message: string) {
+    this.toastr.info(message, title);
+  }
+
+  showWarning(title: string, message: string) {
+    this.toastr.warning(message, title);
   }
 
   /** The journal's first issue: lists show everything from here by default. */
@@ -442,12 +452,12 @@ export class CoreService {
     window.location.href = '/';
   }
 
-  makeRemoteRequest(url: string, method: string, params: any, options: any) {
+  makeRemoteRequest(url: string, method: string, params: any, options: any, timeoutMs: number = this.httpTimeout) {
     if (method.toLowerCase() == 'get') {
       return new Promise((resolve, reject) => {
         this.http
           .get<any>(url)
-          .pipe(timeout(this.httpTimeout))
+          .pipe(timeout(timeoutMs))
           .subscribe({
             next: (data: any) => {
               if (data) {
@@ -465,7 +475,7 @@ export class CoreService {
       return new Promise((resolve, reject) => {
         this.http
           .post<any>(url, params)
-          .pipe(timeout(this.httpTimeout))
+          .pipe(timeout(timeoutMs))
           .subscribe({
             next: (data: any) => {
               if (data) {
@@ -483,7 +493,7 @@ export class CoreService {
       return new Promise((resolve, reject) => {
         this.http
           .put<any>(url, params)
-          .pipe(timeout(this.httpTimeout))
+          .pipe(timeout(timeoutMs))
           .subscribe({
             next: (data: any) => {
               if (data) {
@@ -501,7 +511,7 @@ export class CoreService {
       return new Promise((resolve, reject) => {
         this.http
           .delete<any>(url, options)
-          .pipe(timeout(this.httpTimeout))
+          .pipe(timeout(timeoutMs))
           .subscribe({
             next: (data: any) => {
               if (data) {

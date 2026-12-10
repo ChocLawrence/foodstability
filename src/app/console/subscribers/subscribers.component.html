@@ -3,51 +3,138 @@
         <div class="bg-white shadow-sm rounded p-3 pt-sm-4 pb-sm-5 px-sm-4 mb-4">
             <div class="fs-admin-head">
                 <h3 class="fs-admin-head__title">{{ "Subscribers" | translate }}</h3>
-                <a class="btn btn-success addButton" (click)="openSubscriberModal('addSubscriber', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New subscriber" | translate }}</a>
+                <a *ngIf="activeTab === 'subscribers'" class="btn btn-success addButton" (click)="openSubscriberModal('addSubscriber', null)"><i class="fa fa-plus" aria-hidden="true"></i> {{ "New subscriber" | translate }}</a>
+                <a *ngIf="activeTab === 'mailings'" class="btn btn-success addButton" (click)="openMailingModal('addMailing', null)"><i class="fa fa-envelope-o" aria-hidden="true"></i> {{ "Compose mailing" | translate }}</a>
             </div>
 
-            <dx-data-grid #SubscribersContainer id="SubscribersContainer" [dataSource]="subscribers" [columnAutoWidth]="true"
-                [showBorders]="true" [showRowLines]="true" [showColumnLines]="false" [allowColumnReordering]="true"
-                [allowCollapsing]="false" [wordWrapEnabled]="true" [hoverStateEnabled]="true"
-                (onFileSaving)="_core.onFileSaving($event, 'Subscribers')">
-                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
-                <dxo-paging [enabled]="true" [pageSize]="10"></dxo-paging>
-                <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20, 30]" [showInfo]="true">
-                </dxo-pager>
-                <dxo-search-panel [visible]="true" [width]="240" [placeholder]="'Search...' | translate">
-                </dxo-search-panel>
+            <div class="sb-tabs" role="tablist">
+                <button type="button" role="tab" class="sb-tab" [class.active]="activeTab === 'subscribers'"
+                    [attr.aria-selected]="activeTab === 'subscribers'" (click)="setTab('subscribers')">
+                    <i class="fa fa-users" aria-hidden="true"></i> {{ "Subscribers" | translate }}
+                    <span class="sb-tab__count">{{ subscribersCount }}</span>
+                </button>
+                <button type="button" role="tab" class="sb-tab" [class.active]="activeTab === 'mailings'"
+                    [attr.aria-selected]="activeTab === 'mailings'" (click)="setTab('mailings')">
+                    <i class="fa fa-envelope-o" aria-hidden="true"></i> {{ "Mailings" | translate }}
+                    <span class="sb-tab__count">{{ mailings.length }}</span>
+                </button>
+            </div>
 
-                <!-- Columns -->
-                <dxi-column dataField="email" [caption]="'Email' | translate">
-                </dxi-column>
-                <dxi-column width="auto" dataField="createdat" cellTemplate="createdAtTemplate"
-                    [caption]="'Creation date' | translate">
-                </dxi-column>
-                <dxi-column cellTemplate="actionsTemplate" [caption]="" alignment="right">
-                </dxi-column>
+            <!-- Subscribers -->
+            <div *ngIf="activeTab === 'subscribers'">
+                <dx-data-grid #SubscribersContainer id="SubscribersContainer" [dataSource]="subscribers" [columnAutoWidth]="true"
+                    [showBorders]="true" [showRowLines]="true" [showColumnLines]="false" [allowColumnReordering]="true"
+                    [allowCollapsing]="false" [wordWrapEnabled]="true" [hoverStateEnabled]="true"
+                    (onFileSaving)="_core.onFileSaving($event, 'Subscribers')">
+                    <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+                    <dxo-paging [enabled]="true" [pageSize]="10"></dxo-paging>
+                    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20, 30]" [showInfo]="true">
+                    </dxo-pager>
+                    <dxo-search-panel [visible]="true" [width]="240" [placeholder]="'Search...' | translate">
+                    </dxo-search-panel>
+
+                    <!-- Columns -->
+                    <dxi-column dataField="email" [caption]="'Email' | translate">
+                    </dxi-column>
+                    <dxi-column width="auto" dataField="createdat" cellTemplate="createdAtTemplate"
+                        [caption]="'Creation date' | translate">
+                    </dxi-column>
+                    <dxi-column cellTemplate="actionsTemplate" [caption]="" alignment="right">
+                    </dxi-column>
 
 
-                <div *dxTemplate="let cell of 'createdAtTemplate'">
-                    <span>
-                        {{ cell.data.created_at ? getDate(cell.data.created_at) : "-" }}
-                    </span>
-                </div>
-
-                <div *dxTemplate="let cell of 'actionsTemplate'">
-                    <div class="mainActions">
-                        <ul>
-                            <li>
-                                <i class="fa fa-sm fa-trash red" [title]="'Delete Subscriber' | translate"
-                                    (click)="openSubscriberModal('deleteSubscriber', cell.data)"></i>
-                            </li>
-                        </ul>
+                    <div *dxTemplate="let cell of 'createdAtTemplate'">
+                        <span>
+                            {{ cell.data.created_at ? getDate(cell.data.created_at) : "-" }}
+                        </span>
                     </div>
+
+                    <div *dxTemplate="let cell of 'actionsTemplate'">
+                        <div class="mainActions">
+                            <ul>
+                                <li>
+                                    <i class="fa fa-sm fa-trash red" [title]="'Delete Subscriber' | translate"
+                                        (click)="openSubscriberModal('deleteSubscriber', cell.data)"></i>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <dxo-export [enabled]="true" fileName="Subscribers" [allowExportSelectedData]="false"
+                        [customizeExcelCell]="customizeExcelCell"></dxo-export>
+                </dx-data-grid>
+            </div>
+
+            <!-- Mailings -->
+            <div *ngIf="activeTab === 'mailings'">
+                <p class="sb-hint">
+                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                    {{ "Compose a message, then choose which subscribers receive it. Nobody gets the same mailing twice; you can keep sending a mailing to new subscribers later." | translate }}
+                </p>
+
+                <div *ngIf="!loadingMailings && mailings.length === 0" class="sb-empty">
+                    <i class="fa fa-envelope-o" aria-hidden="true"></i>
+                    <p>{{ "No mailings yet." | translate }}</p>
+                    <button type="button" class="btn btn-success" (click)="openMailingModal('addMailing', null)">
+                        <i class="fa fa-plus" aria-hidden="true"></i> {{ "Compose your first mailing" | translate }}
+                    </button>
                 </div>
 
-                <dxo-export [enabled]="true" fileName="Subscribers" [allowExportSelectedData]="false"
-                    [customizeExcelCell]="customizeExcelCell"></dxo-export>
-                <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
-            </dx-data-grid>
+                <dx-data-grid *ngIf="mailings.length > 0" #MailingsContainer id="MailingsContainer" [dataSource]="mailings"
+                    [columnAutoWidth]="true" [showBorders]="true" [showRowLines]="true" [showColumnLines]="false"
+                    [allowColumnReordering]="true" [wordWrapEnabled]="true" [hoverStateEnabled]="true">
+                    <dxo-paging [enabled]="true" [pageSize]="10"></dxo-paging>
+                    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20, 30]" [showInfo]="true">
+                    </dxo-pager>
+                    <dxo-search-panel [visible]="true" [width]="240" [placeholder]="'Search...' | translate">
+                    </dxo-search-panel>
+
+                    <dxi-column dataField="subject" [caption]="'Subject' | translate"></dxi-column>
+                    <dxi-column dataField="status" [caption]="'Status' | translate" cellTemplate="mailingStatusTemplate" [width]="110"></dxi-column>
+                    <dxi-column dataField="sent_count" [caption]="'Recipients' | translate" cellTemplate="sentCountTemplate" [width]="130" alignment="center"></dxi-column>
+                    <dxi-column dataField="created_at" dataType="datetime" [sortIndex]="0" sortOrder="desc"
+                        cellTemplate="mailingDateTemplate" [caption]="'Created' | translate" [width]="170"></dxi-column>
+                    <dxi-column cellTemplate="mailingActionsTemplate" [caption]="" alignment="right" [width]="190"></dxi-column>
+
+                    <div *dxTemplate="let cell of 'mailingStatusTemplate'">
+                        <span class="sb-status" [class.sb-status--sent]="cell.data.status === 'sent'">
+                            {{ (cell.data.status === 'sent' ? "Sent" : "Draft") | translate }}
+                        </span>
+                    </div>
+                    <div *dxTemplate="let cell of 'sentCountTemplate'">
+                        {{ cell.data.sent_count || 0 }} / {{ subscribersCount }}
+                    </div>
+                    <div *dxTemplate="let cell of 'mailingDateTemplate'">
+                        {{ cell.data.created_at | date: 'd MMM y, HH:mm' }}
+                    </div>
+                    <div *dxTemplate="let cell of 'mailingActionsTemplate'">
+                        <div class="mainActions">
+                            <ul>
+                                <li>
+                                    <i class="fa fa-sm fa-eye theme" [title]="'View mailing' | translate"
+                                        (click)="openMailingModal('viewMailing', cell.data)"></i>
+                                </li>
+                                <li>
+                                    <i class="fa fa-sm fa-paper-plane theme" [title]="'Send to subscribers' | translate"
+                                        (click)="openRecipientsModal(cell.data)"></i>
+                                </li>
+                                <li *ngIf="cell.data.status !== 'sent'">
+                                    <i class="fa fa-sm fa-edit theme" [title]="'Edit mailing' | translate"
+                                        (click)="openMailingModal('updateMailing', cell.data)"></i>
+                                </li>
+                                <li>
+                                    <i class="fa fa-sm fa-clone theme" [title]="'Duplicate as new draft' | translate"
+                                        (click)="duplicateMailing(cell.data)"></i>
+                                </li>
+                                <li *ngIf="cell.data.status !== 'sent'">
+                                    <i class="fa fa-sm fa-trash red" [title]="'Delete mailing' | translate"
+                                        (click)="openMailingModal('deleteMailing', cell.data)"></i>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </dx-data-grid>
+            </div>
         </div>
     </div>
 </div>
@@ -56,7 +143,16 @@
     (subscriberModalClosed)="onSubscriberModalClosed()">
 </app-modal-subscriber>
 
-<ngx-loading [show]="loadingData" [config]="{
+<app-modal-mailing #mailingModals [mailing]="theMailing" [action]="mailingModalAction"
+    (mailingModalClosed)="onMailingModalClosed()" (mailingSaved)="getMailings()" (mailingDeleted)="getMailings()"
+    (sendRequested)="openRecipientsModal($event)">
+</app-modal-mailing>
+
+<app-modal-mailing-recipients #recipientsModals [content]="recipientsMailing" contentType="mailing"
+    (recipientsUpdated)="getMailings()">
+</app-modal-mailing-recipients>
+
+<ngx-loading [show]="loadingData || loadingMailings" [config]="{
     backdropBorderRadius: '3px',
     fullScreenBackdrop: true,
     animationType: animationType

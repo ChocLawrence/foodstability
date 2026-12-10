@@ -101,6 +101,10 @@
                                     (click)="openPostModal('view', cell.data)"></i>
                             </li>
                             <li>
+                                <i class="fa fa-sm fa-paper-plane theme" [title]="'Email subscribers' | translate"
+                                    (click)="openRecipientsModal(cell.data)"></i>
+                            </li>
+                            <li>
                                 <i class="fa fa-sm fa-edit theme" [title]="'Edit Post' | translate"
                                     (click)="openPostModal('updatePost', cell.data)"></i>
                             </li>
@@ -131,6 +135,9 @@
 <app-modal-post #postModals [post]="thePost" [categories]="categories" [tags]="tags" [origin]="origin"
     [action]="postModalAction" (postModalClosed)="onPostModalClosed()">
 </app-modal-post>
+
+<app-modal-mailing-recipients #recipientsModals [content]="recipientsPost" contentType="post">
+</app-modal-mailing-recipients>
 
 <ngx-loading [show]="loadingData" [config]="{
     backdropBorderRadius: '3px',

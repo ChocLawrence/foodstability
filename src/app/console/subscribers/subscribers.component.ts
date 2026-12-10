@@ -1,6 +1,8 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { CoreService } from '../../core/core.service';
 import { SubscribersService } from '../../services/subscribers.service';
+import { MailingsService } from '../../services/mailings.service';
+import { ActivatedRoute, Router } from '@angular/router';
 import { routerTransition } from '../../router.animations';
 import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 import {
@@ -24,6 +26,8 @@ import {
 export class SubscribersComponent implements OnInit {
 
   @ViewChild('subscriberModals', { static: false }) subscriberModals: any;
+  @ViewChild('mailingModals', { static: false }) mailingModals: any;
+  @ViewChild('recipientsModals', { static: false }) recipientsModals: any;
 
 
   public loadingData = false;
@@ -37,12 +41,86 @@ export class SubscribersComponent implements OnInit {
   public origin = 'Subscribers';
   public subscriberModalAction = '';
 
+  public activeTab: 'subscribers' | 'mailings' = 'subscribers';
+  public loadingMailings = false;
+  public mailings: any[] = [];
+  public theMailing: any = null;
+  public mailingModalAction = '';
+  public recipientsMailing: any = null;
+
   constructor(public _core: CoreService,
     private datePipe: DatePipe,
-    private subscribersService: SubscribersService) { }
+    private subscribersService: SubscribersService,
+    private mailingsService: MailingsService,
+    private route: ActivatedRoute,
+    private router: Router) { }
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('tab') === 'mailings') {
+      this.activeTab = 'mailings';
+    }
     this.getSubscribers();
+    this.getMailings();
+  }
+
+  setTab(tab: 'subscribers' | 'mailings') {
+    this.activeTab = tab;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: tab === 'mailings' ? 'mailings' : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  getMailings() {
+    this.loadingMailings = true;
+    this.mailingsService
+      .getMailings()
+      .then((result) => {
+        this.mailings = result.data || [];
+        this.loadingMailings = false;
+      })
+      .catch((e) => {
+        this.loadingMailings = false;
+        this._core.handleError(e);
+      });
+  }
+
+  openMailingModal(action: string, mailing: any) {
+    this.mailingModalAction = action;
+    this.theMailing = mailing;
+    this.mailingModals.openModal();
+  }
+
+  onMailingModalClosed() {
+    this.mailingModalAction = '';
+    this.theMailing = null;
+  }
+
+  openRecipientsModal(mailing: any) {
+    if (!mailing) {
+      return;
+    }
+    this.recipientsMailing = mailing;
+    this.recipientsModals.openModal();
+  }
+
+  /** Copy a mailing (typically one already sent) into a new editable draft. */
+  duplicateMailing(mailing: any) {
+    this.loadingMailings = true;
+    this.mailingsService
+      .createMailing({ subject: mailing.subject, title: mailing.title, message: mailing.message, image_url: mailing.image_url })
+      .then((result) => {
+        this.loadingMailings = false;
+        this._core.showSuccess('Duplicated', 'A new draft copy was created.');
+        this.getMailings();
+        this.openMailingModal('updateMailing', result.data);
+      })
+      .catch((e) => {
+        this.loadingMailings = false;
+        this._core.handleError(e);
+      });
   }
 
 

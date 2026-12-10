@@ -5,7 +5,7 @@ import {
   PathLocationStrategy
 } from '@angular/common';
 import { TranslateModule } from "@ngx-translate/core";
-import { DxDataGridModule, DxChartModule, DxTooltipModule, DxTemplateModule } from "devextreme-angular";
+import { DxDataGridModule, DxChartModule, DxTooltipModule, DxTemplateModule, DxHtmlEditorModule } from "devextreme-angular";
 import { NgMultiSelectDropDownModule } from "ng-multiselect-dropdown";
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import {
@@ -43,6 +43,8 @@ import { ModalTagComponent } from './modal-tag/modal-tag.component';
 import { ModalSubscriberComponent } from './modal-subscriber/modal-subscriber.component';
 import { ModalUserComponent } from './modal-user/modal-user.component';
 import { ModalPostComponent } from './modal-post/modal-post.component';
+import { ModalMailingComponent } from './modal-mailing/modal-mailing.component';
+import { ModalMailingRecipientsComponent } from './modal-mailing-recipients/modal-mailing-recipients.component';
 
 
 registerLocaleData(localeGb);
@@ -58,6 +60,7 @@ registerLocaleData(localeGb);
     PdfViewerModule,
     DxTooltipModule,
     DxTemplateModule,
+    DxHtmlEditorModule,
     NgMultiSelectDropDownModule.forRoot(),
     NgxLoadingModule.forRoot({
       animationType: ngxLoadingAnimationTypes.wanderingCubes,
@@ -95,7 +98,9 @@ registerLocaleData(localeGb);
     ModalTagComponent,
     ModalSubscriberComponent,
     ModalUserComponent,
-    ModalPostComponent
+    ModalPostComponent,
+    ModalMailingComponent,
+    ModalMailingRecipientsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [

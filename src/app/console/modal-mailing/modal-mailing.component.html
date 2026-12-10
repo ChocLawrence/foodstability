@@ -1,0 +1,150 @@
+<ng-template #mailingModal let-d="dismiss">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="text-3 font-weight-400 m-0">{{ modalTitle | translate }}</h3>
+      <button type="button" class="close font-weight-400" aria-label="Close" (click)="d('Cross click')" [disabled]="saving">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <!-- Delete -->
+    <ng-container *ngIf="action === 'deleteMailing'">
+      <div class="modal-body">
+        <p class="mb-1">{{ "Delete this draft mailing?" | translate }}</p>
+        <p class="fw-semibold mb-0">{{ mailing?.subject }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" (click)="d('Cancel')" [disabled]="saving">{{ "Cancel" | translate }}</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="saving">
+          <i class="fa" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-trash'" aria-hidden="true"></i> {{ "Delete" | translate }}
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="action !== 'deleteMailing'">
+      <div class="modal-body">
+        <!-- View: status line -->
+        <div *ngIf="readOnly && mailing" class="ml-meta">
+          <span class="ml-status" [class.ml-status--sent]="mailing.status === 'sent'">
+            {{ (mailing.status === 'sent' ? "Sent" : "Draft") | translate }}
+          </span>
+          <span><i class="fa fa-users" aria-hidden="true"></i> {{ mailing.sent_count || 0 }} {{ "recipient(s)" | translate }}</span>
+          <span><i class="fa fa-calendar" aria-hidden="true"></i> {{ mailing.created_at | date: 'd MMM y, HH:mm' }}</span>
+          <span *ngIf="mailing.user"><i class="fa fa-user" aria-hidden="true"></i> {{ mailing.user.firstname }} {{ mailing.user.lastname }}</span>
+        </div>
+
+        <!-- Edit / preview switch -->
+        <div *ngIf="isEditor" class="ml-tabs" role="tablist">
+          <button type="button" role="tab" class="ml-tab" [class.active]="mode === 'edit'" (click)="mode = 'edit'">
+            <i class="fa fa-pencil" aria-hidden="true"></i> {{ "Write" | translate }}
+          </button>
+          <button type="button" role="tab" class="ml-tab" [class.active]="mode === 'preview'" (click)="mode = 'preview'">
+            <i class="fa fa-eye" aria-hidden="true"></i> {{ "Preview" | translate }}
+          </button>
+        </div>
+
+        <!-- Editor -->
+        <form *ngIf="isEditor" [hidden]="mode !== 'edit'" [formGroup]="form" (ngSubmit)="save()" class="ml-form" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="ml-subject">{{ "Email subject" | translate }} <span class="text-danger">*</span></label>
+            <input id="ml-subject" type="text" class="form-control" formControlName="subject" maxlength="200"
+              [class.is-invalid]="(submitted || f['subject'].touched) && f['subject'].invalid"
+              [placeholder]="'Shown in the inbox, e.g. Call for papers: special issue on food safety' | translate" />
+            <div class="invalid-feedback">{{ "The subject is required." | translate }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="ml-title">{{ "Heading" | translate }} <span class="text-danger">*</span></label>
+            <input id="ml-title" type="text" class="form-control" formControlName="title" maxlength="255"
+              [class.is-invalid]="(submitted || f['title'].touched) && f['title'].invalid"
+              [placeholder]="'Large heading at the top of the email' | translate" />
+            <div class="invalid-feedback">{{ "The heading is required." | translate }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ "Banner image" | translate }} <span class="text-muted small">({{ "optional" | translate }})</span></label>
+            <div class="ml-banner">
+              <div class="ml-banner__preview" *ngIf="form.value.image_url">
+                <img [src]="form.value.image_url" alt="" />
+                <button type="button" class="btn btn-light btn-sm ml-banner__remove" (click)="removeHeaderImage()" [disabled]="busy" [title]="'Remove banner' | translate">
+                  <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="ml-banner__controls">
+                <button type="button" class="btn btn-outline-success btn-sm" (click)="headerImageInput.click()" [disabled]="busy">
+                  <i class="fa" [ngClass]="uploadingHeader ? 'fa-spinner fa-spin' : 'fa-upload'" aria-hidden="true"></i>
+                  {{ (uploadingHeader ? "Uploading…" : (form.value.image_url ? "Replace image" : "Upload image")) | translate }}
+                  <span *ngIf="uploadingHeader && headerUploadProgress">{{ headerUploadProgress }}%</span>
+                </button>
+                <input type="url" class="form-control form-control-sm" formControlName="image_url"
+                  [class.is-invalid]="f['image_url'].invalid" [placeholder]="'…or paste an image URL (https://)' | translate" />
+              </div>
+              <small class="text-muted">{{ "Shown full width above the heading. JPEG, PNG, GIF or WebP, up to 10 MB; wide images (about 1200×500) look best." | translate }}</small>
+            </div>
+            <input #headerImageInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden (change)="onHeaderImageChosen($event)" />
+          </div>
+
+          <div class="mb-1">
+            <label class="form-label">{{ "Message" | translate }} <span class="text-danger">*</span>
+              <span *ngIf="uploadingBody" class="text-muted small ms-2"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> {{ "Uploading image…" | translate }}</span>
+            </label>
+            <div class="ml-editor" [class.is-invalid]="submitted && messageIsEmpty()">
+              <dx-html-editor formControlName="message" (onInitialized)="onEditorInitialized($event, bodyImageInput)" valueType="html" [height]="380"
+                [placeholder]="'Write your message…' | translate">
+                <dxo-toolbar [items]="toolbarItems" [multiline]="true"></dxo-toolbar>
+                <dxo-media-resizing [enabled]="true"></dxo-media-resizing>
+              </dx-html-editor>
+            </div>
+            <div *ngIf="submitted && messageIsEmpty()" class="text-danger small mt-1">{{ "The message is required." | translate }}</div>
+            <input #bodyImageInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden (change)="onBodyImageChosen($event)" />
+          </div>
+          <small class="text-muted">
+            {{ "Every email ends with the journal footer and an unsubscribe link." | translate }}
+          </small>
+        </form>
+
+        <!-- Email preview -->
+        <div *ngIf="mode === 'preview'" class="ml-preview">
+          <div class="ml-preview__inbox">
+            <span class="ml-preview__label">{{ "Subject" | translate }}</span>
+            <strong>{{ form.value.subject || ("(no subject)" | translate) }}</strong>
+          </div>
+          <div class="ml-email">
+            <div class="ml-email__brand">
+              <img src="assets/images/jfs.png" alt="" /> Journal of Food Stability
+            </div>
+            <img *ngIf="form.value.image_url" class="ml-email__banner" [src]="form.value.image_url" alt="" />
+            <div class="ml-email__body">
+              <h1 class="ml-email__title">{{ form.value.title || ("(no heading)" | translate) }}</h1>
+              <div class="ml-email__message" [innerHTML]="form.value.message"></div>
+            </div>
+            <div class="ml-email__footer">
+              <strong>Journal of Food Stability</strong><br />
+              You are receiving this email because you subscribed to the Journal of Food Stability newsletter.<br />
+              <u>Unsubscribe</u>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <ng-container *ngIf="isEditor">
+          <button type="button" class="btn btn-light" (click)="d('Cancel')" [disabled]="saving">{{ "Cancel" | translate }}</button>
+          <button type="button" class="btn btn-outline-success" (click)="save(false)" [disabled]="busy">
+            <i class="fa" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-floppy-o'" aria-hidden="true"></i> {{ "Save draft" | translate }}
+          </button>
+          <button type="button" class="btn btn-success" (click)="save(true)" [disabled]="busy">
+            <i class="fa fa-paper-plane" aria-hidden="true"></i> {{ "Save & choose recipients" | translate }}
+          </button>
+        </ng-container>
+        <ng-container *ngIf="readOnly">
+          <button type="button" class="btn btn-light" (click)="d('Close')">{{ "Close" | translate }}</button>
+          <button type="button" class="btn btn-success" (click)="requestSend()">
+            <i class="fa fa-paper-plane" aria-hidden="true"></i>
+            {{ (mailing?.status === 'sent' ? "Send to more subscribers" : "Choose recipients & send") | translate }}
+          </button>
+        </ng-container>
+      </div>
+    </ng-container>
+  </div>
+</ng-template>

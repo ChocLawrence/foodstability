@@ -1,0 +1,149 @@
+<ng-template #recipientsModal let-d="dismiss">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="nl-head">
+        <h3 class="text-3 font-weight-400 m-0">{{ modalTitle | translate }}</h3>
+        <div class="nl-head__item" [title]="itemTitle">{{ itemTitle }}</div>
+      </div>
+      <button type="button" class="close font-weight-400" aria-label="Close" (click)="d('Cross click')" [disabled]="sending">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Summary -->
+      <div class="nl-stats">
+        <div class="nl-stat">
+          <div class="nl-stat__value">{{ recipients.length }}</div>
+          <div class="nl-stat__label">{{ "Subscribers" | translate }}</div>
+        </div>
+        <div class="nl-stat">
+          <div class="nl-stat__value nl-green">{{ sentCount }}</div>
+          <div class="nl-stat__label">{{ "Received it" | translate }}</div>
+        </div>
+        <div class="nl-stat">
+          <div class="nl-stat__value nl-amber">{{ pendingCount }}</div>
+          <div class="nl-stat__label">
+            {{ "Not sent yet" | translate }}
+            <span *ngIf="failedCount" class="nl-stat__sub nl-red">{{ failedCount }} {{ "failed" | translate }}</span>
+          </div>
+        </div>
+        <div class="nl-stat">
+          <div class="nl-stat__value" [class.nl-red]="dailyQuota && dailyQuota.remaining === 0">
+            {{ dailyQuota ? dailyQuota.remaining : "—" }}
+          </div>
+          <div class="nl-stat__label">
+            {{ "Emails left today" | translate }}
+            <span *ngIf="dailyQuota" class="nl-stat__sub">{{ dailyQuota.sent }}/{{ dailyQuota.limit }} {{ "used" | translate }}</span>
+          </div>
+          <div class="nl-stat__reset" *ngIf="dailyQuota && dailyQuota.sent > 0">
+            <button *ngIf="!confirmResetQuota" type="button" class="btn btn-link btn-sm p-0"
+              (click)="confirmResetQuota = true" [disabled]="busy || resettingQuota"
+              [title]="'Clear today\'s counter early (it resets by itself at midnight)' | translate">
+              <i class="fa" [ngClass]="resettingQuota ? 'fa-spinner fa-spin' : 'fa-undo'" aria-hidden="true"></i>
+              {{ "Reset count" | translate }}
+            </button>
+            <span *ngIf="confirmResetQuota">
+              {{ "Reset to 0?" | translate }}
+              <button type="button" class="btn btn-link btn-sm p-0 text-danger ms-1" (click)="confirmResetQuotaNow()">{{ "Yes" | translate }}</button>
+              <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="confirmResetQuota = false">{{ "No" | translate }}</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!sending && overQuota" class="alert alert-warning py-2 px-3 small mb-3">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+        {{ "You selected more subscribers than the emails left today. Only the first" | translate }}
+        {{ dailyQuota.remaining }} {{ "will be sent; send the rest tomorrow." | translate }}
+      </div>
+
+      <!-- Live progress -->
+      <div *ngIf="sending" class="nl-progress">
+        <div class="nl-progress__row">
+          <span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i>
+            <strong>{{ "Sending" | translate }} {{ sendProgress.processed }}/{{ sendProgress.total }}</strong>
+            <span class="text-muted small ms-1">({{ sendProgress.sent }} {{ "sent" | translate }}, {{ sendProgress.failed }} {{ "failed" | translate }})</span>
+          </span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="requestStop()" [disabled]="stopRequested">
+            <i class="fa fa-stop" aria-hidden="true"></i> {{ (stopRequested ? "Stopping…" : "Stop") | translate }}
+          </button>
+        </div>
+        <div class="progress" style="height: 6px;">
+          <div class="progress-bar" role="progressbar" [style.width.%]="progressPercent"
+            [attr.aria-valuenow]="progressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <small class="text-muted">{{ "Keep this window open until sending completes." | translate }}</small>
+      </div>
+
+      <!-- Selection + send -->
+      <div class="nl-actions">
+        <div class="input-group input-group-sm nl-count">
+          <input type="number" min="1" class="form-control" [(ngModel)]="selectCount"
+            [placeholder]="'How many' | translate" [disabled]="busy || pendingCount === 0"
+            (keyup.enter)="selectFirstN()" aria-label="Number of subscribers to select" />
+          <button type="button" class="btn btn-outline-success" (click)="selectFirstN()"
+            [disabled]="busy || pendingCount === 0 || !selectCount">{{ "Select" | translate }}</button>
+        </div>
+        <button type="button" class="btn btn-outline-success btn-sm" (click)="selectAllPending()" [disabled]="busy || pendingCount === 0">
+          <i class="fa fa-check-square-o" aria-hidden="true"></i> {{ "All not sent" | translate }} ({{ pendingCount }})
+        </button>
+        <button *ngIf="failedCount" type="button" class="btn btn-outline-danger btn-sm" (click)="selectFailed()" [disabled]="busy">
+          <i class="fa fa-repeat" aria-hidden="true"></i> {{ "Select failed" | translate }} ({{ failedCount }})
+        </button>
+        <button type="button" class="btn btn-light btn-sm" (click)="clearSelection()" [disabled]="busy || selected.size === 0">
+          <i class="fa fa-square-o" aria-hidden="true"></i> {{ "Clear" | translate }}
+        </button>
+        <button type="button" class="btn btn-light btn-sm" (click)="loadRecipients()" [disabled]="busy" [title]="'Refresh' | translate">
+          <i class="fa fa-refresh" [class.fa-spin]="loadingData" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-success btn-sm nl-send" (click)="send()" [disabled]="busy || selected.size === 0">
+          <i class="fa" [ngClass]="sending ? 'fa-spinner fa-spin' : 'fa-paper-plane'" aria-hidden="true"></i>
+          {{ "Send" | translate }} ({{ selected.size }})
+        </button>
+      </div>
+
+      <div *ngIf="!loadingData && recipients.length === 0" class="nl-empty">
+        {{ "There are no subscribers yet." | translate }}
+      </div>
+
+      <dx-data-grid class="nl-grid" *ngIf="recipients.length > 0" [dataSource]="recipients" keyExpr="subscriber_id"
+        [columnAutoWidth]="true" [showBorders]="true" [showRowLines]="true" [showColumnLines]="false"
+        [wordWrapEnabled]="true" [hoverStateEnabled]="true" [repaintChangesOnly]="true"
+        (onRowClick)="toggle($event.data)">
+        <dxo-paging [enabled]="true" [pageSize]="20"></dxo-paging>
+        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50, 100]" [showInfo]="true"></dxo-pager>
+        <dxo-search-panel [visible]="true" [width]="240" [placeholder]="'Search email...' | translate"></dxo-search-panel>
+
+        <dxi-column [width]="48" cellTemplate="checkTemplate" [allowSorting]="false" alignment="center"></dxi-column>
+        <dxi-column dataField="email" [caption]="'Email' | translate"></dxi-column>
+        <dxi-column dataField="sent" [caption]="'Status' | translate" cellTemplate="statusTemplate" [allowSearch]="false"></dxi-column>
+        <dxi-column dataField="sent_at" [caption]="'Sent at' | translate" dataType="datetime" cellTemplate="sentAtTemplate" [allowSearch]="false"></dxi-column>
+        <dxi-column dataField="subscribed_at" [caption]="'Subscribed' | translate" dataType="datetime" cellTemplate="subscribedTemplate" [allowSearch]="false"></dxi-column>
+
+        <div *dxTemplate="let cell of 'checkTemplate'">
+          <input type="checkbox" class="form-check-input m-0" [checked]="isSelected(cell.data.subscriber_id)"
+            [disabled]="cell.data.sent || sending" (click)="$event.stopPropagation(); toggle(cell.data)"
+            [attr.aria-label]="'Select ' + cell.data.email" />
+        </div>
+        <div *dxTemplate="let cell of 'statusTemplate'">
+          <span *ngIf="cell.data.sent" class="nl-badge nl-badge--sent"><i class="fa fa-check" aria-hidden="true"></i> {{ "Sent" | translate }}</span>
+          <span *ngIf="!cell.data.sent && cell.data.error" class="nl-badge nl-badge--failed" [title]="cell.data.error">
+            <i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ "Failed" | translate }}
+          </span>
+          <span *ngIf="!cell.data.sent && !cell.data.error" class="nl-badge">{{ "Not sent" | translate }}</span>
+        </div>
+        <div *dxTemplate="let cell of 'sentAtTemplate'">{{ cell.data.sent_at ? (cell.data.sent_at | date: 'd MMM y, HH:mm') : '—' }}</div>
+        <div *dxTemplate="let cell of 'subscribedTemplate'">{{ cell.data.subscribed_at ? (cell.data.subscribed_at | date: 'd MMM y') : '—' }}</div>
+      </dx-data-grid>
+    </div>
+
+    <div class="modal-footer">
+      <small class="text-muted me-auto">
+        <i class="fa fa-info-circle" aria-hidden="true"></i>
+        {{ "Subscribers who already received it are never emailed twice." | translate }}
+      </small>
+      <button type="button" class="btn btn-light" (click)="d('Close click')" [disabled]="sending">{{ "Close" | translate }}</button>
+    </div>
+  </div>
+</ng-template>

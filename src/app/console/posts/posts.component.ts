@@ -57,6 +57,7 @@ export class CustomDateParserFormatter extends NgbDateParserFormatter {
 })
 export class PostsComponent implements OnInit {
   @ViewChild('postModals', { static: false }) postModals: any;
+  @ViewChild('recipientsModals', { static: false }) recipientsModals: any;
   @ViewChild('postsContainer', { static: false }) postsDataGrid:
     | DxDataGridComponent
     | undefined;
@@ -97,6 +98,7 @@ export class PostsComponent implements OnInit {
   public thePost: any;
   public origin = 'posts';
   public postModalAction = '';
+  public recipientsPost: any = null;
 
   constructor(
     public _core: CoreService,
@@ -310,6 +312,12 @@ export class PostsComponent implements OnInit {
     this.postModalAction = action;
     this.thePost = Post;
     this.postModals.openModal();
+  }
+
+  /** "Email subscribers": choose subscribers and send them this article. */
+  openRecipientsModal(post: any) {
+    this.recipientsPost = post;
+    this.recipientsModals.openModal();
   }
 
   onPostModalClosed() {

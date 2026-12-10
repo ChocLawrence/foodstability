@@ -1,0 +1,111 @@
+.ml-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  color: var(--fs-muted, #5f6e66);
+}
+.ml-meta .fa { margin-right: 4px; }
+.ml-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff4dc;
+  color: #8a5a00;
+}
+.ml-status--sent { background: var(--fs-green-100, #e4f1e8); color: var(--fs-green-700, #17613f); }
+
+.ml-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: #f1f3f1;
+}
+.ml-tab {
+  border: 0;
+  background: transparent;
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fs-muted, #5f6e66);
+}
+.ml-tab .fa { margin-right: 5px; }
+.ml-tab.active { background: #fff; color: var(--fs-green-700, #17613f); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+
+.ml-form .form-label { font-weight: 600; font-size: 14px; }
+
+.ml-banner { display: flex; flex-direction: column; gap: 8px; }
+.ml-banner__preview {
+  position: relative;
+  max-width: 600px;
+  border: 1px solid var(--fs-line, #e2e8e3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ml-banner__preview img { display: block; width: 100%; height: auto; max-height: 240px; object-fit: cover; }
+.ml-banner__remove { position: absolute; top: 8px; right: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
+.ml-banner__controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ml-banner__controls .btn { white-space: nowrap; }
+.ml-banner__controls .form-control { flex: 1 1 260px; max-width: 460px; }
+
+.ml-editor { border: 1px solid var(--fs-line-strong, #cfd8d2); border-radius: 8px; overflow: hidden; }
+.ml-editor.is-invalid { border-color: var(--fs-red-600, #c2412d); }
+.ml-editor ::ng-deep .dx-htmleditor { border: 0; }
+.ml-editor ::ng-deep .dx-htmleditor-content img { max-width: 100%; height: auto; }
+
+.ml-preview { background: #f7f6f1; border-radius: 10px; padding: 16px; }
+.ml-preview__inbox {
+  max-width: 600px;
+  margin: 0 auto 12px;
+  font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.ml-preview__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--fs-muted, #5f6e66);
+}
+.ml-email {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+  box-shadow: 0 2px 10px rgba(15, 61, 46, .08);
+}
+.ml-email__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  background: #134d39;
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+}
+.ml-email__brand img { width: 40px; height: 40px; border-radius: 4px; background: #fff; }
+.ml-email__banner { display: block; width: 100%; height: auto; }
+.ml-email__body { padding: 28px 28px 20px; color: #33413a; font-size: 16px; line-height: 1.6; }
+.ml-email__title { margin: 0 0 16px; font-size: 24px; line-height: 1.3; font-weight: 700; color: #18231e; }
+.ml-email__message ::ng-deep img { display: block; max-width: 100%; height: auto; margin: 12px auto; }
+.ml-email__message ::ng-deep a { color: #17613f; }
+.ml-email__message ::ng-deep p { margin: 0 0 14px; }
+.ml-email__message ::ng-deep blockquote { margin: 0 0 14px; padding: 8px 14px; border-left: 3px solid #cfe6d7; color: #5f6e66; }
+.ml-email__footer {
+  padding: 18px 28px;
+  background: #eef3ef;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #5f6e66;
+}
