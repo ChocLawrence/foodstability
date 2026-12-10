@@ -58,6 +58,10 @@
         {{ dailyQuota.remaining }} {{ "will be sent; send the rest tomorrow." | translate }}
       </div>
 
+      <div *ngIf="accountProblem && !sending" class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+        <i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ accountProblem }}
+      </div>
+
       <!-- Live progress -->
       <div *ngIf="sending" class="nl-progress">
         <div class="nl-progress__row">

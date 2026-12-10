@@ -40,6 +40,8 @@ export class ModalMailingRecipientsComponent {
   public resettingQuota = false;
   /** Set when the user asks to stop: the current chunk finishes, then the loop ends. */
   public stopRequested = false;
+  /** Last "mail account unusable" error from the API, shown until the next send. */
+  public accountProblem = '';
 
   /** Emails per request; each chunk is delivered over SMTP before the API replies. */
   private readonly chunkSize = 5;
@@ -64,6 +66,7 @@ export class ModalMailingRecipientsComponent {
       this.selected = new Set();
       this.selectCount = null;
       this.confirmResetQuota = false;
+      this.accountProblem = '';
       this.sendProgress = { total: 0, processed: 0, sent: 0, failed: 0 };
       this.loadRecipients();
 
@@ -242,11 +245,13 @@ export class ModalMailingRecipientsComponent {
 
     this.sending = true;
     this.stopRequested = false;
+    this.accountProblem = '';
     this.sendProgress = { total: ids.length, processed: 0, sent: 0, failed: 0 };
     let quotaExhausted = false;
     let networkError: any = null;
+    let accountError = '';
 
-    for (let i = 0; i < ids.length && !quotaExhausted && !networkError && !this.stopRequested; i += this.chunkSize) {
+    for (let i = 0; i < ids.length && !quotaExhausted && !networkError && !accountError && !this.stopRequested; i += this.chunkSize) {
       const chunk = ids.slice(i, i + this.chunkSize);
       let result: any = null;
       try {
@@ -255,6 +260,11 @@ export class ModalMailingRecipientsComponent {
         if (e && e.status === 429) {
           // Quota ran out (e.g. another admin was sending at the same time).
           quotaExhausted = true;
+          break;
+        }
+        if (e && e.status === 503) {
+          // The mail account itself is unusable (e.g. rejected login): retrying cannot help.
+          accountError = (e.error && typeof e.error.message === 'string' && e.error.message) || 'The mail server refused to send.';
           break;
         }
         // One retry: the API skips subscribers who already got it, so a retry never duplicates.
@@ -303,7 +313,10 @@ export class ModalMailingRecipientsComponent {
     this.sending = false;
     this.stopRequested = false;
 
-    if (networkError) {
+    if (accountError) {
+      this.accountProblem = accountError;
+      this.core.showError('Email account problem', accountError);
+    } else if (networkError) {
       this.core.showError(
         'Sending interrupted',
         `${sent} of ${total} email(s) were sent before a connection error. Press Send again to continue — nobody gets a duplicate.`
