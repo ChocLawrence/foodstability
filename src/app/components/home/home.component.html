@@ -225,7 +225,7 @@
               <label class="fs-filter__field">
                 <span class="fs-filter__label">{{ 'Start date' | translate }}</span>
                 <span class="fs-filter__control">
-                  <i class="fa fa-calendar" aria-hidden="true"></i>
+                  <i class="fa fa-hourglass-start" aria-hidden="true"></i>
                   <input (click)="j.toggle()" (ngModelChange)="onSearch()" class="form-control date-input-clickable"
                     [placeholder]="'From' | translate" name="dp" formControlName="startd" [minDate]="minDate"
                     [maxDate]="maxDate" ngbDatepicker #j="ngbDatepicker" readonly />
@@ -234,7 +234,7 @@
               <label class="fs-filter__field">
                 <span class="fs-filter__label">{{ 'End date' | translate }}</span>
                 <span class="fs-filter__control">
-                  <i class="fa fa-calendar" aria-hidden="true"></i>
+                  <i class="fa fa-hourglass-end" aria-hidden="true"></i>
                   <input (click)="k.toggle()" (ngModelChange)="onSearch()" class="form-control date-input-clickable"
                     [placeholder]="'End Date' | translate" name="dp" formControlName="enddate" [minDate]="minDate"
                     [maxDate]="maxDate" ngbDatepicker #k="ngbDatepicker" readonly />

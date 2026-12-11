@@ -8,13 +8,13 @@
             <form [formGroup]="searchForm" (ngSubmit)="onSubmit()" class="fs-afilter">
                     <label class="fs-afilter__field">
                         <span class="fs-afilter__label">{{ "From" | translate }}</span>
-                        <span class="fs-afilter__control"><i class="fa fa-calendar" aria-hidden="true"></i>
+                        <span class="fs-afilter__control"><i class="fa fa-hourglass-start" aria-hidden="true"></i>
                             <input (ngModelChange)="onSearch()" class="form-control" [placeholder]="'From' | translate" name="dp" formControlName="startd" [minDate]="minDate" [maxDate]="maxDate" ngbDatepicker #j="ngbDatepicker" (click)="j.toggle()" readonly />
                         </span>
                     </label>
                     <label class="fs-afilter__field">
                         <span class="fs-afilter__label">{{ "To" | translate }}</span>
-                        <span class="fs-afilter__control"><i class="fa fa-calendar" aria-hidden="true"></i>
+                        <span class="fs-afilter__control"><i class="fa fa-hourglass-end" aria-hidden="true"></i>
                             <input (ngModelChange)="onSearch()" class="form-control" [placeholder]="'End Date' | translate" name="dp" formControlName="enddate" [minDate]="minDate" [maxDate]="maxDate" ngbDatepicker #k="ngbDatepicker" (click)="k.toggle()" readonly />
                         </span>
                     </label>
