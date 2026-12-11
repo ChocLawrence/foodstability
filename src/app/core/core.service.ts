@@ -172,9 +172,9 @@ export class CoreService {
     this.toastr.warning(message, title);
   }
 
-  /** The journal's first issue: lists show everything from here by default. */
+  /** Default start of the date filters (Home, Articles, console posts); pickers still allow back to 2018. */
   journalStartDate(): Date {
-    return new Date(2018, 0, 1);
+    return new Date(2022, 0, 1);
   }
 
   getStartDate(endDateString: any, duration = this.defaultDateDuration): Date {
